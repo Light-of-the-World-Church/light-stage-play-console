@@ -117,6 +117,11 @@ class InstallTest(unittest.TestCase):
             code = self.install.main([self.live, *a], busy=lambda: busy)
         return code, out.getvalue()
 
+    def test_the_folder_gets_all_that_its_own_tests_read(self):
+        self.assertEqual(self.go()[0], 0)
+        for f in ("desktop/code/main.js", "app/lang/bg.js", "docs/bg/КАРТА НА КОДА.md", "tests/test_language.py"):
+            self.assertEqual(self.r(f), self.r(f, HERE), f)
+
     def test_check_and_a_running_play_change_nothing(self):
         code, out = self.go("--check")
         self.assertEqual(code, 0)

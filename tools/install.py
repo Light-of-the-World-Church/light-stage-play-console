@@ -21,7 +21,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import server_check  # noqa: E402
 
-FOLDERS = ("app", "tests", "tools", "docs")
+FOLDERS = ("app", "tests", "tools", "docs", "desktop")
 SKIP = {"__pycache__", ".DS_Store"}
 KEEP = {"CLAUDE.md"}                             # the rules of that computer
 
@@ -35,7 +35,7 @@ def read(p):
 
 
 def files(root):
-    """The program, without what belongs to one computer (backups, logs, the desktop window)."""
+    """The program, without what belongs to one computer (backups, logs, the built window)."""
     out = [n for n in os.listdir(root) if n.endswith((".py", ".md", ".command")) and n not in KEEP and os.path.isfile(os.path.join(root, n))]
     for top in FOLDERS:
         for d, ds, fs in os.walk(os.path.join(root, top)):
