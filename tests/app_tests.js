@@ -2140,6 +2140,12 @@
     tick(5000); k('Home', 'Home'); k('Home', 'Home'); ok(live.cue >= 0, 'Home от суфльора не минава');
     k('KeyE', 'e'); eq(mode, 'edit');
   });
+  test('Суфльор: стрелките оттам никога не местят блок, дори когато в Редакция има избран', () => {
+    setMode('edit'); pick(0); sel.item = 'v1'; const was = item('v1').start;
+    const k = (code) => onPrompterMsg({ type: 'key', code, key: code, to: INST });
+    k('ArrowRight'); eq(item('v1').start, was, '→ от суфльора – блокът стои'); eq(standbyIdx(), 1, '→ сменя СЛЕДВА');
+    sel.item = 'v1'; k('ArrowLeft'); eq(item('v1').start, was, '← – също'); eq(standbyIdx(), 0, '← връща СЛЕДВА');
+  });
   test('Суфльор: докато е отворена обиколка, клавишите оттам не стигат до пулта', () => {
     pick(0); startTour('intro');
     onPrompterMsg({ type: 'key', code: 'Enter', key: 'Enter', to: INST });
@@ -2381,6 +2387,8 @@
 
   test('Помощ: таблиците са еднакво широки – колоните са една под друга', async () => {
     reset(); openHelp(); await flush();
+    // Съвсем къса таблица: подравняването не бива да зависи от това колко дълъг е текстът в помощта.
+    $('#modalBody table.keys').after(h('table', { class: 'keys' }, h('tr', {}, h('td', {}, 'A'), h('td', {}, 'b'))));
     const ws = [...$$('#modalBody table.keys')].map(t => Math.round(t.getBoundingClientRect().width));
     const xs = [...$$('#modalBody table.keys tr td:nth-child(2)')].map(td => Math.round(td.getBoundingClientRect().left));
     ok(ws.length >= 4 && new Set(ws).size === 1, 'ширини: ' + ws.join(', '));
@@ -2750,7 +2758,9 @@
     sndOn(); setVidStart(3, true, 20); pick(3); goNext(); await run(1000); ok(vpb()); ok(Math.abs(vpb().el.currentTime - 21) < 0.2, 'стъпка направо: ' + vpb().el.currentTime);
     stopPressed(); await run(3000); ok(!vpb(), 'СТОП'); setVidStart(3, false);
     pick(2); goNext(); await run(4000); stopPressed(); await run(3000); pick(3); goNext(); await run(500); ok(vpb() && Math.abs(vpb().el.currentTime - wallPos(item('vI'))) < 0.3, 'след СТОП – оттам, където е видеото');
-    const L = layerById('L-screen'); setLayerOn(L, false); eq(busVol(L), 0, 'скрит екран'); await run(300); setLayerOn(L, true); await run(300); ok(vpb().el.currentTime < 1, 'показан – видеото и звукът отначало');
+    const L = layerById('L-screen'), g = busOf(L.id).gain, set0 = g.setTargetAtTime; let sent = null; g.setTargetAtTime = (v, ...a) => { sent = v; return set0.call(g, v, ...a); };
+    setLayerOn(L, false); eq(busVol(L), 0, 'скрит екран'); eq(sent, 0, 'и силата наистина отива на нула'); await run(300);
+    sent = null; setLayerOn(L, true); eq(sent, layerVol(L), 'показан – силата се връща'); g.setTargetAtTime = set0; await run(300); ok(vpb().el.currentTime < 1, 'показан – видеото и звукът отначало');
     stopPressed(); await run(3000); item('vI').loop = true; pick(2); goNext(); await run(1000); ok(vpb().loop, 'в цикъл'); goNext(); await run(300); ok(vpb()); seekTo(1, item('pY').start + 1); await run(300); ok(!vpb(), 'скок към друга картина');
     item('vI').target = 'друго'; ok(!sndPult(item('vI'))); eq(itemFile(item('vI')), '');
   }));

@@ -28,16 +28,26 @@ SCENKA_PORT=$PORT SCENKA_DATA="$TMP/data" SCENKA_LEGACY="$TMP/няма" SCENKA_P
   python3 server.py > "$TMP/server.log" 2>&1 &
 SRV=$!
 for i in $(seq 1 40); do curl -s -m 1 "http://127.0.0.1:$PORT/api/show" >/dev/null && break; sleep 0.25; done
+# Браузърът понякога увисва още при отваряне (много браузъри наведнъж). Затова има срок и втори опит,
+# но само когато изобщо няма резултат: неуспешен тест никога не се повтаря.
+run_chrome() {
+  local LNG=$1 TRY
+  for TRY in 1 2; do
+    perl -e 'alarm shift; exec @ARGV' "${SCENKA_TEST_LIMIT:-100}" "$CHROME" --headless=new --mute-audio --disable-gpu --no-first-run --no-default-browser-check \
+      --user-data-dir="$TMP/chrome-$LNG-$TRY" --window-size=1600,1000 --virtual-time-budget=${SCENKA_TEST_VT:-60000} \
+      --dump-dom "http://127.0.0.1:$PORT/?test=run&lang=$LNG$ONLY" > "$TMP/dom-$LNG.html" 2> "$TMP/chrome-$LNG.log"
+    grep -q 'id="testResult"' "$TMP/dom-$LNG.html" && return
+    echo "($LNG: браузърът не даде резултат, опит $TRY от 2)" >> "$TMP/tries-$LNG.txt"
+  done
+}
 for LNG in bg en; do         # пултът на български (всички проверки) и на английски (език, дължини, ширини)
 [ -n "$ONLY" ] && [ $LNG = en ] && [ -z "$SCENKA_TEST_EN" ] && continue
-"$CHROME" --headless=new --mute-audio --disable-gpu --no-first-run --no-default-browser-check \
-  --user-data-dir="$TMP/chrome-$LNG" --window-size=1600,1000 --virtual-time-budget=${SCENKA_TEST_VT:-60000} \
-  --dump-dom "http://127.0.0.1:$PORT/?test=run&lang=$LNG$ONLY" > "$TMP/dom-$LNG.html" 2> "$TMP/chrome-$LNG.log" & eval "CH_$LNG=$!"
+run_chrome $LNG & eval "CH_$LNG=$!"
 done
 python_part
 for LNG in bg en; do
 P=CH_$LNG; [ -n "${!P}" ] || continue
-wait "${!P}"; echo "-- $LNG"
+wait "${!P}"; echo "-- $LNG"; cat "$TMP/tries-$LNG.txt" 2>/dev/null
 python3 - "$TMP/dom-$LNG.html" <<'EOF' || FAIL=1
 import html, re, sys
 dom = open(sys.argv[1], encoding="utf-8", errors="replace").read()

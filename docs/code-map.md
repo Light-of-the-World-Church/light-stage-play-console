@@ -35,7 +35,7 @@ The page is plain JavaScript: no build, no libraries. The files in `app/js/` are
 | `app/prompter.html` | the actors' screen, on its own | – |
 | `desktop/` | the console in its own window (Electron) instead of Chrome; it opens the same `app/` | `code/main.js`, `направи ап.sh` (makes the .app from a downloaded Electron.app) |
 | `tools/start.sh` | starts the server if needed and opens the window | `Start.command` and the icon call it |
-| `tools/` | `run_tests.sh`, `mutate.py`, `screens.sh`, `make_demo.py`, `make_app.sh` (icon), `install.py` (puts this version into the folder where the console is used), `rollback.py` (brings the one before it back), `line_check.py` (plays a whole script silently and compares it with a saved run) | – |
+| `tools/` | `run_tests.sh` (stops a stuck browser after `SCENKA_TEST_LIMIT` seconds and tries once more; a failed test is never repeated), `mutate.py`, `screens.sh`, `make_demo.py`, `make_app.sh` (icon), `install.py` (puts this version into the folder where the console is used), `rollback.py` (brings the one before it back), `line_check.py` (plays a whole script silently and compares it with a saved run) | – |
 
 ## A project on the disk
 
