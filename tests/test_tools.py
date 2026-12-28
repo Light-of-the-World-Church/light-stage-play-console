@@ -118,6 +118,47 @@ class DemoTest(unittest.TestCase):
                 self.assertEqual(f.read(), raw, "и не пипа първата")
 
 
+class StopTest(unittest.TestCase):
+    """Stop.command спира само сървъра на пулта и само на посочения порт (проба до пулт, който се ползва, не го закача).
+
+    Истинските lsof и ps са подменени: проверката никога не стига до истински сървър."""
+
+    def stop(self, name, command, port):
+        with tempfile.TemporaryDirectory() as tmp:
+            victim = subprocess.Popen(["/bin/sleep", "30"])
+            try:
+                for n, body in {"lsof": 'echo "$*" > "%s/asked"; echo %d' % (tmp, victim.pid), "ps": "echo '%s'" % command, "sleep": ":"}.items():
+                    with open(os.path.join(tmp, n), "w", encoding="utf-8") as f:
+                        f.write("#!/bin/bash\n" + body + "\n")
+                    os.chmod(os.path.join(tmp, n), 0o755)
+                env = dict(os.environ, PATH=tmp + ":" + os.environ["PATH"])
+                env.pop("SCENKA_PORT", None)
+                if port:
+                    env["SCENKA_PORT"] = port
+                out = subprocess.run(["bash", os.path.join(ROOT, name)], env=env, capture_output=True, text=True).stdout
+                with open(os.path.join(tmp, "asked"), encoding="utf-8") as f:
+                    asked = f.read()
+                try:
+                    victim.wait(2 if "server.py" in command else 0.3)
+                except subprocess.TimeoutExpired:
+                    pass
+                return asked, victim.poll() is not None, out
+            finally:
+                if victim.poll() is None:
+                    victim.kill()
+                victim.wait()
+
+    def test_only_the_console_and_only_its_port(self):
+        for name in ("Stop.command", "Спри сценка.command"):
+            asked, stopped, out = self.stop(name, "python3 server.py", "8794")
+            self.assertIn("TCP:8794", asked, name + ": пробният порт")
+            self.assertNotIn("8765", asked, name)
+            self.assertTrue(stopped, out)
+            asked, stopped, out = self.stop(name, "/Applications/Друго.app/друго", None)
+            self.assertIn("TCP:8765", asked, name + ": обичайният порт")
+            self.assertFalse(stopped, name + ": чужда програма на този порт не се спира")
+
+
 class DocumentsTest(unittest.TestCase):
     """Документите: всяка препратка води до файл, и посочените програми съществуват."""
 
