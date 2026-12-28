@@ -12,7 +12,7 @@ NAMES=("$@")
 [ ${#NAMES[@]} -eq 0 ] && NAMES=(start show show-run edit edit-item edit-music edit-picture edit-line layer settings help projects files ready tour-intro tour-news)
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 [ -x "$CHROME" ] || { echo "Няма Google Chrome"; exit 1; }
-DATA="${SCENKA_DATA:-$HOME/Documents/Пулт за сценки}"
+DATA="$HOME/Documents/Stage Play Console"; [ -d "$HOME/Documents/Пулт за сценки" ] && DATA="$HOME/Documents/Пулт за сценки"; DATA="${SCENKA_DATA:-$DATA}"
 CUR=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["current"])' "$DATA/.пулт.json") || exit 1
 SRC="$DATA/Проекти/$CUR"
 TMP=$(mktemp -d -t scenka-shots)

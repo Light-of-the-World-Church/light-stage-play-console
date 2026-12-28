@@ -109,7 +109,7 @@ There can be any number of layers of each kind, each with its name, colour and s
 
 ## 9. Projects, saving, versions
 
-- A play is a folder in `Documents/Пулт за сценки/Проекти/<name>/` with the script, the sound, the pictures, documents and backups. Files you add are **copied** into it; the originals are not touched.
+- A play is a folder in `Documents/Stage Play Console/Проекти/<name>/` with the script, the sound, the pictures, documents and backups. Files you add are **copied** into it; the originals are not touched.
 - Every change is saved by itself. The previous script goes to the backups (the last 200). **Save a version** keeps a copy with a name, which is never deleted.
 - The program **never deletes a project**. An old one is deleted by hand in Finder.
 - If the script was changed from another window or by hand, the console does not overwrite it. It asks which one to keep.

@@ -1,11 +1,11 @@
 #!/bin/bash
-# Прави (или прави наново) иконата „Пулт за сценки“ на десктопа.
+# Прави (или прави наново) иконата „Пулт за пиеси“ (Stage Play Console) на десктопа.
 # Иконата пуска tools/start.sh от ТАЗИ папка – ако папката на програмата се премести, пусни скрипта пак.
 # Без Xcode: ползва само osacompile, Python и Chrome (за картинката tools/icon/icon.svg).
 set -e
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-APP_NAME="Пулт за сценки"
+APP_NAME="$(python3 -B -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import server; print({"bg": "Пулт за пиеси"}.get(server.current_lang(), "Stage Play Console"))' "$ROOT")"      # на езика на програмата
 DEST="${1:-$HOME/Desktop}/$APP_NAME.app"
 TMP=$(mktemp -d -t scenka-app)
 trap 'rm -rf "$TMP"' EXIT

@@ -40,7 +40,7 @@ The page is plain JavaScript: no build, no libraries. The files in `app/js/` are
 ## A project on the disk
 
 ```
-~/Documents/Пулт за сценки/                 SCENKA_DATA changes it
+~/Documents/Stage Play Console/             SCENKA_DATA changes it; ~/Documents/Пулт за сценки where it already exists (server.py: home_folder)
   .пулт.json                                {"current": "<open project>"}
   Настройки на програмата.json              settings of this computer: { sinkName, master, lang, pp: { host, port } }
   Проекти/<name>/                           projects

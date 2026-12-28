@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -549,6 +550,32 @@ class PrefsTest(Base):
         self.assertEqual(r.status, 200)
         self.assertEqual(server.read_json(server.PREFS_FILE)["sinkName"], "Studio 24c",
                          "още преди пултът да запише проекта без тях")
+
+class HomeFolderTest(unittest.TestCase):
+    """Проектите от старото име на програмата се намират винаги; само на нов компютър папката е с английското."""
+
+    def where(self, make=None, locked=False):
+        home = tempfile.mkdtemp(prefix="scenka-дом-")
+        docs = os.path.join(home, "Documents")
+        self.addCleanup(shutil.rmtree, home, True)
+        self.addCleanup(lambda: os.path.isdir(docs) and os.chmod(docs, 0o700))
+        os.makedirs(os.path.join(docs, make) if make else docs)
+        if locked:
+            os.chmod(docs, 0)
+        env = {k: v for k, v in os.environ.items() if k != "SCENKA_DATA"}
+        code = "import sys; sys.path.insert(0, sys.argv[1]); import server; print(server.DATA)"
+        out = subprocess.run([sys.executable, "-B", "-c", code, os.path.dirname(HERE)], env=dict(env, HOME=home), capture_output=True, text=True, encoding="utf-8")
+        return os.path.basename(out.stdout.strip()) or out.stderr
+
+    def test_the_old_folder_is_used_where_it_is(self):
+        self.assertEqual(self.where("Пулт за сценки"), "Пулт за сценки")
+
+    def test_a_new_computer_gets_the_english_name(self):
+        self.assertEqual(self.where(), "Stage Play Console")
+
+    def test_no_permission_never_opens_an_empty_console(self):
+        self.assertEqual(self.where("Пулт за сценки", locked=True), "Пулт за сценки")
+
 
 class MigrationTest(unittest.TestCase):
     """Еднократното пренасяне от стария вид (show.json, media/ … в папката на програмата)."""

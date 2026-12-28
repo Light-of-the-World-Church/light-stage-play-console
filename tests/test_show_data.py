@@ -9,7 +9,8 @@ import os
 import unicodedata
 import unittest
 
-DATA = os.environ.get("SCENKA_DATA") or os.path.join(os.path.expanduser("~"), "Documents", "Пулт за сценки")
+OLD_HOME, NEW_HOME = (os.path.expanduser("~/Documents/" + n) for n in ("Пулт за сценки", "Stage Play Console"))
+DATA = os.environ.get("SCENKA_DATA") or (NEW_HOME if os.path.isdir(NEW_HOME) and not os.path.isdir(OLD_HOME) else OLD_HOME)
 LEGACY_TYPES = {"music", "fade", "voice", "line", "song", "pp"}   # до 20.12.2026 (без слоеве)
 TYPES = {"audio", "fade", "line", "pp", "action"}
 KIND_TYPES = {"audio": {"audio", "fade"}, "video": {"pp"}, "screen": {"pp"}, "text": {"line"}, "action": {"action"}}

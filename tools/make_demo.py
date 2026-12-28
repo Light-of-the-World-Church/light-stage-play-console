@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes a small demo play, so the console can be tried without any recordings: python3 -I tools/make_demo.py [name]
 
-A new project "Demo – The Lost Sheep" appears in the projects folder (SCENKA_DATA, else ~/Documents/Пулт за сценки) and becomes the
+A new project "Demo – The Lost Sheep" appears in the projects folder (SCENKA_DATA, else ~/Documents/Stage Play Console) and becomes the
 open one. The music is computed here and the voices are the Mac's own (say). A project that already exists is never touched.
 The pictures are only names: nothing is sent to ProPresenter until the wall is turned on and real pictures are chosen in Properties.
 """

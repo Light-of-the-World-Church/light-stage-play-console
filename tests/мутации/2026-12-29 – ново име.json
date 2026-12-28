@@ -1,0 +1,14 @@
+[
+ {
+  "file": "server.py",
+  "old": "    except OSError:\n        pass\n    return old",
+  "new": "    except OSError:\n        return os.path.join(docs, \"Stage Play Console\")\n    return old",
+  "why": "без разрешение за „Документи“ пултът се отваря празен"
+ },
+ {
+  "file": "server.py",
+  "old": "    old = os.path.join(docs, \"Пулт за сценки\")",
+  "new": "    old = os.path.join(docs, \"Пулт за пиеси\")",
+  "why": "проектите от старото име не се намират"
+ }
+]

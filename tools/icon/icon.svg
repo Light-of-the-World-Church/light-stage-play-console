@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- Иконата на „Пулт за сценки“ (вариант C, 19.12.2026): тайм-лайнът – слоевете в техните цветове, зелената линия и звезда. -->
+  <!-- Иконата на „Пулт за пиеси“ (вариант C, 19.12.2026): тайм-лайнът – слоевете в техните цветове, зелената линия и звезда. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262b33"/><stop offset="1" stop-color="#111317"/></linearGradient>
     <linearGradient id="star" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#e0b55a"/></linearGradient>

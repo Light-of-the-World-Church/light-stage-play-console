@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Пулт за сценки – отделен ап (без Chrome).
+   Пулт за пиеси – отделен ап (без Chrome).
    Прозорец със собствен двигател (Electron) около същия пулт: сървърът и екраните са в папката
    на програмата (config.json → root), тук е само прозорецът.
    1. пуска сървъра със същия tools/start.sh (SCENKA_NO_BROWSER=1), 2. отваря http://127.0.0.1:8765/.
@@ -10,14 +10,16 @@ const { app, BrowserWindow, Menu, dialog, powerSaveBlocker, session, screen } = 
 const fs = require('fs'), path = require('path'), http = require('http');
 const { execFile } = require('child_process');
 
-const NAME = 'Пулт за сценки';
+/* Името до 29.12.2026: папките с него (проектите, настройките на прозореца) остават на място; на нов компютър са с английското име. */
+const OLD = 'Пулт за сценки', NAME = 'Stage Play Console';
+const folderIn = base => { try { fs.statSync(path.join(base, OLD)); } catch (e) { if (e.code === 'ENOENT') return path.join(base, NAME); } return path.join(base, OLD); };
 const ROOT = process.env.SCENKA_ROOT || JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')).root;
 const PORT = +(process.env.SCENKA_PORT || 8765);
 /* Езикът – от настройките на програмата, както го решава сървърът (server.py: with_lang): има ли файл без „lang“ – български, няма ли файл – английски. */
 const LANG = (() => {
   if (['en', 'bg'].includes(process.env.SCENKA_LANG)) return process.env.SCENKA_LANG;
   try {
-    const l = JSON.parse(fs.readFileSync(path.join(process.env.SCENKA_DATA || path.join(app.getPath('documents'), 'Пулт за сценки'), 'Настройки на програмата.json'), 'utf8')).lang;
+    const l = JSON.parse(fs.readFileSync(path.join(process.env.SCENKA_DATA || folderIn(app.getPath('documents')), 'Настройки на програмата.json'), 'utf8')).lang;
     return ['en', 'bg'].includes(l) ? l : 'bg';
   } catch { return 'en'; }
 })();
@@ -26,12 +28,13 @@ const WORDS = (() => {
   try { const t = fs.readFileSync(path.join(ROOT, 'app/lang', LANG + '.js'), 'utf8'), k = ').' + LANG + ' = '; return JSON.parse(t.slice(t.indexOf(k) + k.length, t.lastIndexOf('}') + 1)); } catch { return {}; }
 })();
 const tx = (s, note) => (note && WORDS[s + '|' + note]) || WORDS[s] || s;
-const TITLE = tx('Scene Console');            // което се вижда; NAME е и папката с настройките на прозореца и не се мени
+const TITLE = tx('Stage Play Console');            // което се вижда
 const ORIGIN = 'http://127.0.0.1:' + PORT, URL_MAIN = ORIGIN + '/';
 const HIDDEN = process.env.SCENKA_APP_HIDDEN === '1';
 
-app.setName(NAME);
-app.setPath('userData', process.env.SCENKA_APP_DATA || path.join(app.getPath('appData'), NAME));
+app.setName(OLD);                                  // вътрешното име; с него macOS помни разрешенията на прозореца
+app.setAboutPanelOptions({ applicationName: TITLE });
+app.setPath('userData', process.env.SCENKA_APP_DATA || folderIn(app.getPath('appData')));
 /* таймерите не заспиват, когато прозорецът е отзад или закрит (както досега в Chrome) */
 for (const s of ['disable-background-timer-throttling', 'disable-renderer-backgrounding', 'disable-backgrounding-occluded-windows']) app.commandLine.appendSwitch(s);
 /* клавишите ▶︎❙❙ на клавиатурата не спират звука на сценката */

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Пулт за сценки – локален сървър.
+"""Пулт за пиеси – локален сървър.
 
 - сервира приложението (папка app/)
-- пази ПРОЕКТИТЕ. Всеки проект е отделна папка в ~/Documents/Пулт за сценки/Проекти/:
+- пази ПРОЕКТИТЕ. Всеки проект е отделна папка в ~/Documents/Stage Play Console/Проекти/ (тук: ~/Documents/Пулт за сценки, виж home_folder):
       <Проект>/сценарий.json     стъпките и настройките
       <Проект>/Аудио/…           музика, гласове, песни, записи за резерва (добавените файлове се копират тук)
       <Проект>/Екран/            картините и видеата за ProPresenter (оригиналите)
@@ -78,12 +78,26 @@ mimetypes.add_type("audio/x-caf", ".caf")
 mimetypes.add_type("text/javascript", ".js")
 
 
+def home_folder():
+    """~/Documents/Stage Play Console; а където вече има проекти в ~/Documents/Пулт за сценки (името до 29.12.2026) – там.
+    Само сигурното „няма такава папка“ води към новата: отказан достъп до „Документи“ не бива да отвори празен пулт."""
+    docs = os.path.join(os.path.expanduser("~"), "Documents")
+    old = os.path.join(docs, "Пулт за сценки")
+    try:
+        os.stat(old)
+    except FileNotFoundError:
+        return os.path.join(docs, "Stage Play Console")
+    except OSError:
+        pass
+    return old
+
+
 def configure(data_dir=None, legacy_dir=None):
-    """Къде живеят проектите. По подразбиране ~/Documents/Пулт за сценки.
+    """Къде живеят проектите. По подразбиране – home_folder().
     Тестовете подават временна папка (или SCENKA_DATA), за да не пипат истинските проекти.
     legacy_dir – папката със стария вид (show.json, media/ …), от която се пренася еднократно."""
     global DATA, PROJECTS, ARCHIVES, STATE_FILE, PREFS_FILE, LEGACY, _current
-    DATA = data_dir or os.environ.get("SCENKA_DATA") or os.path.join(os.path.expanduser("~"), "Documents", "Пулт за сценки")
+    DATA = data_dir or os.environ.get("SCENKA_DATA") or home_folder()
     PROJECTS = os.path.join(DATA, "Проекти")
     ARCHIVES = os.path.join(DATA, "Архиви")
     STATE_FILE = os.path.join(DATA, ".пулт.json")

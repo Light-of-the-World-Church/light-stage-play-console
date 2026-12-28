@@ -355,7 +355,7 @@ const SHOTS = {
   'settings-program': () => { shotPP(); return openSettings('program'); },
   'settings-versions': () => openSettings('versions'),
   'settings-versions-show': () => { setMode('show'); return openSettings('versions'); },
-  'start-old': () => { serverInfo = { old: true, folder: '/Users/…/Scene Console', start: tx('Start.command'), stop: tx('Stop.command'), reveal: true }; renderServerNote(); },
+  'start-old': () => { serverInfo = { old: true, folder: '/Users/…/Stage Play Console', start: tx('Start.command'), stop: tx('Stop.command'), reveal: true }; renderServerNote(); },
   'show-pp': async () => { shotPP(); setMode('show'); selectCue(0, { standby: true }); renderLive(); await sleepMs(400); },
   help: () => openHelp(),
   projects: () => openProjects(),

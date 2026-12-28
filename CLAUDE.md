@@ -10,5 +10,5 @@
 
 - Never mute, close, reload or test in the console window a person is using. Use another tab with `?test`, or a second server on port 8799 with `SCENKA_PP=off` and `SCENKA_DATA=<temporary folder>`.
 - No sound to the hall and no commands to ProPresenter without explicit permission for that one try.
-- Real plays are in `~/Documents/Пулт за сценки/Проекти/`. Do not change them. If you are asked to edit a script by hand, first copy it to the project's `Резервни копия/`.
+- Real plays are in `~/Documents/Stage Play Console/Проекти/` (or `~/Documents/Пулт за сценки/Проекти/`, the name until 29 December 2026). Do not change them. If you are asked to edit a script by hand, first copy it to the project's `Резервни копия/`.
 - Stop only processes that you started. The server is stopped by port: `lsof -tiTCP:8765 -sTCP:LISTEN`.

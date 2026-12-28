@@ -17,7 +17,8 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA = os.environ.get("SCENKA_DATA") or os.path.expanduser("~/Documents/Пулт за сценки")
+OLD_HOME, NEW_HOME = (os.path.expanduser("~/Documents/" + n) for n in ("Пулт за сценки", "Stage Play Console"))     # виж server.py: home_folder
+DATA = os.environ.get("SCENKA_DATA") or (NEW_HOME if os.path.isdir(NEW_HOME) and not os.path.isdir(OLD_HOME) else OLD_HOME)
 STATE = os.path.join(ROOT, "backups", "връщане.json")
 SCRIPT = "сценарий.json"
 

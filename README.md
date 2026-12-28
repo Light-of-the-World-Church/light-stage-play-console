@@ -1,4 +1,4 @@
-# Scene Console
+# Stage Play Console
 
 **A show console for plays, made for a church.** One person presses **GO**, and the console starts the music, the voices and the songs, changes the pictures on the LED wall through ProPresenter, and shows the children their lines on a prompter.
 
@@ -40,7 +40,7 @@ It was written for a children's Christmas play in 2026. It works the way theatre
 4. Press **Start** in the window, then **Enter** for GO, **Space** for pause, **Esc** for STOP.
 5. **Tour → Getting started** (top right) shows the rest in two minutes.
 
-`Stop.command` stops the small server that runs in the background. Your plays are in `Documents/Пулт за сценки` ("Пулт за сценки" is the program's Bulgarian name; folder names on the disk are the same in both languages, so that a project opens everywhere).
+`Stop.command` stops the small server that runs in the background. Your plays are in `Documents/Stage Play Console`. The folders inside it have Bulgarian names in both languages, so that a project opens everywhere. (Until 29 December 2026 the folder was `Documents/Пулт за сценки`; where that one exists, it is still used.)
 
 > **Test without the hall:** the address `http://127.0.0.1:8765/?test` is a console without sound, without ProPresenter and without saving. A yellow **TEST** sign shows it.
 
