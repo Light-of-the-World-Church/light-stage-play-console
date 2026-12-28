@@ -1,0 +1,50 @@
+[
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "if (!await askCopy(good, folder)) return [];",
+  "new": "askCopy(good, folder);",
+  "why": "копира, без да чака отговор"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "modalGone = () => res(false);",
+  "new": "",
+  "why": "затворен прозорец – чака завинаги"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "free - total < DISK_KEEP",
+  "new": "free - total < -1e15",
+  "why": "пълни диска докрай"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "'cancel', () => end([])",
+  "new": "'cancel', () => {}",
+  "why": "отказан избор оставя следа"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "if (path) { edit(() => { obj[key] = path; }); renderAll(); }",
+  "new": "if (path) renderAll();",
+  "why": "копира, но не слага в блока"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "filter(m => !had.has(m.id.uuid))",
+  "new": "filter(m => m)",
+  "why": "предлага и старите"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "modalGone = () => { open = false; };",
+  "new": "",
+  "why": "гледа и след затваряне"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "forEach(k => delete ppCache[k]); return ppMediaItems(list);",
+  "new": "forEach(k => k); return ppMediaItems(list);",
+  "why": "не вижда новия файл"
+ }
+]

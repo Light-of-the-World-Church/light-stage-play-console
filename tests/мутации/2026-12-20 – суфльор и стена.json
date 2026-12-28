@@ -1,0 +1,140 @@
+[
+ {
+  "file": "app/js/prompter-sync.js",
+  "old": "if (d.type === 'key' && d.to === INST) prompterKey(d);",
+  "new": "if (d.type === 'key') prompterKey(d);",
+  "why": "суфльор: клавиш за друг пулт не бива да действа тук"
+ },
+ {
+  "file": "app/js/prompter-sync.js",
+  "old": "'ArrowRight', 'KeyB']);",
+  "new": "'ArrowRight', 'KeyB', 'Home']);",
+  "why": "суфльор: Home (и други опасни клавиши) не минават"
+ },
+ {
+  "file": "app/js/prompter-sync.js",
+  "old": "const arrow = { ArrowLeft: 'ArrowUp', ArrowRight: 'ArrowDown' }[d.code];",
+  "new": "const arrow = null;",
+  "why": "суфльор: ← → сменят СЛЕДВА"
+ },
+ {
+  "file": "app/js/prompter-sync.js",
+  "old": "if (!show || tourOpen() || !PROMPTER_KEYS.has(d.code)) return;",
+  "new": "if (!show || !PROMPTER_KEYS.has(d.code)) return;",
+  "why": "суфльор: при отворена обиколка клавишите не стигат"
+ },
+ {
+  "file": "app/js/prompter-sync.js",
+  "old": "if (!force && j === lastPrompterJson) return;",
+  "new": "",
+  "why": "суфльор: праща само промените"
+ },
+ {
+  "file": "app/js/prompter-sync.js",
+  "old": "setPrompterFocus(!!d.focus); sendPrompter(true);",
+  "new": "setPrompterFocus(!!d.focus); sendPrompter();",
+  "why": "суфльор: на hello праща винаги (нов прозорец)"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "  sendPrompter();                                  // СЛЕДВА може да е сменена",
+  "new": "  //",
+  "why": "суфльор: смяна на СЛЕДВА стига до суфльора"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "for (let k = standbyIdx(); k < show.cues.length; k++) {",
+  "new": "for (let k = Math.max(0, live.cue + 1); k < show.cues.length; k++) {",
+  "why": "суфльор: „Следва“ е от СЛЕДВА нататък"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "q = [TEST ? 'test' : '',",
+  "new": "q = ['',",
+  "why": "суфльор: пробният пулт отваря пробен суфльор"
+ },
+ {
+  "file": "app/prompter.html",
+  "old": "if (!s.from || s.from === target()) render(s);",
+  "new": "render(s);",
+  "why": "суфльор: показва пулта, който върви"
+ },
+ {
+  "file": "app/prompter.html",
+  "old": "has('test') ? 'scenka-test' : 'scenka'",
+  "new": "has('test') ? 'scenka' : 'scenka'",
+  "why": "суфльор: пробен суфльор на пробния канал"
+ },
+ {
+  "file": "app/prompter.html",
+  "old": "ArrowDown: tx('NEXT ↓')",
+  "new": "ArrowDownX: tx('NEXT ↓')",
+  "why": "суфльор (страницата): ↓ отива в пулта"
+ },
+ {
+  "file": "app/style.css",
+  "old": "body.pfocus #focusWarn { background: var(--panel3);",
+  "new": "body.pfocus #focusWarn {",
+  "why": "ивицата: клавишите в суфльора – не е червена"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (back) wallResync();\n",
+  "new": "",
+  "why": "стената се върна: показва пак картината"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "!!(wallShown && wallShown.epoch === ppEpoch && wallShown.key === wallKey(it))",
+  "new": "false",
+  "why": "стената се върна: не праща два пъти току-що приетото"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (ch && ok === false) ppEpoch++;",
+  "new": "",
+  "why": "стената се върна: всяко прекъсване е нова „епоха“"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "wallShown = { key: wallKey(it), epoch: ppEpoch, it: it.action === 'media' ? it : null, layer: it.action === 'media' ? it.layer : '', t0: performance.now(), vid: it.action === 'media' && it.mediaType === 'video' && !ppLoops(it) ? it : null };",
+  "new": "",
+  "why": "стената се върна: помни какво прие"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (it.mediaType === 'video' && !ppLoops(it)) { logLive(",
+  "new": "if (false) { logLive(",
+  "why": "стената се върна: видео не почва отначало"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "return e.action === 'media' && (!isCarry(layerOf(e)) || stops.has(e.layer)) ? { type: 'pp', action: 'clearMedia' } : e;",
+  "new": "return e;",
+  "why": "стената: еднократен слой вече е изчистен"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "wallItems(show.cues[n]).filter(done);",
+  "new": "wallItems(show.cues[n]);",
+  "why": "стената: само изиграното в текущата стъпка"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (!show || !show.settings.pp.enabled || live.cue < 0) return;",
+  "new": "if (!show || live.cue < 0) return;",
+  "why": "стената се върна: изключена стена – нищо"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "return v == null ? mode === 'show' : v === '1';",
+  "new": "return v === '1';",
+  "why": "тайм-лайн: в Шоу скрит по подразбиране"
+ },
+ {
+  "file": "app/style.css",
+  "old": ", body.tl-fold #tlBar .zoom { display: none; }",
+  "new": " { display: none; }",
+  "why": "тайм-лайн: скрит – без „Мащаб“"
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "file": "server.py",
+  "old": "    request_queue_size = 128",
+  "new": "    request_queue_size = 5",
+  "why": "два прозореца наведнъж губят файл"
+ }
+]

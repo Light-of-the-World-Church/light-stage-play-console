@@ -1,0 +1,86 @@
+[
+ {
+  "file": "app/js/main.js",
+  "old": "  const old = !v || v.fresh === false || !prefsOk;",
+  "new": "  const old = !v;",
+  "why": "сменен код / без настройки на програмата – стар"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "    h('div', { class: 'srv-path' }, I.folder ||",
+  "new": "    h('div', { class: 'srv-path' }, ",
+  "why": "пътят до папката на програмата"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "const revealApp = () => srv('/api/reveal-app')",
+  "new": "const revealApp = () => srv('/api/reveal')",
+  "why": "„Покажи папката“ – на програмата"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "serverInfo && serverInfo.old",
+  "new": "false",
+  "why": "ред „Сървър“ в „Преди началото“"
+ },
+ {
+  "file": "server.py",
+  "old": "\"fresh\": code_hash() == CODE_AT_START,",
+  "new": "\"fresh\": True,",
+  "why": "сървърът разбира, че е стар"
+ },
+ {
+  "file": "server.py",
+  "old": "            open_in_finder(os.path.join(ROOT, START_STOP[current_lang()][0]), reveal=True)",
+  "new": "            open_in_finder(ROOT)",
+  "why": "Finder – с файла за пускане"
+ },
+ {
+  "file": "tools/server_check.py",
+  "old": "(st.get(\"transport\") in BUSY or st.get(\"playing\"))",
+  "new": "st.get(\"transport\") == \"running\"",
+  "why": "затихващ звук – не се пипа"
+ },
+ {
+  "file": "tools/server_check.py",
+  "old": "now - st.get(\"_seen\", 0) < FRESH_SEC and ",
+  "new": "",
+  "why": "затворен прозорец не пречи"
+ },
+ {
+  "file": "tools/server_check.py",
+  "old": "    if not isinstance(status, dict):\n        return 2\n",
+  "new": "",
+  "why": "не се знае – не се пипа"
+ },
+ {
+  "file": "tools/start.sh",
+  "old": "  /usr/bin/env python3 -I tools/server_check.py \"$URL\"; ST=$?",
+  "new": "  ST=0",
+  "why": "иконата проверява за стар сървър"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "  if (v && v.folder) rememberFolder(v.folder);\n",
+  "new": "",
+  "why": "пултът помни папката на програмата"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "(v && v.folder) || knownFolder(),",
+  "new": "(v && v.folder) || '',",
+  "why": "стар сървър – запомненият път"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "      folderBox,\n      hintLine(",
+  "new": "      hintLine(",
+  "why": "Настройки → Програма: пътят"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": ", onclick: revealApp",
+  "new": "",
+  "why": "Настройки: „Покажи папката“ отваря Finder"
+ }
+]

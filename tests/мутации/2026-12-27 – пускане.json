@@ -1,0 +1,32 @@
+[
+ {
+  "file": "app/js/state.js",
+  "old": "  if (ctx) { applyLevels(); applyOutput(); }",
+  "new": "  if (ctx) { applyLevels(); }",
+  "why": "изходът остава системният"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "  if (ctx) { applyLevels(); applyOutput(); }",
+  "new": "  if (ctx) { applyOutput(); }",
+  "why": "„Общо“ остава по подразбиране"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "{ if (show) renderTimeline(); }",
+  "new": "{ renderTimeline(); }",
+  "why": "грешка преди зареждане"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "if (k < 0 || atEnd)",
+  "new": "if (k < 0)",
+  "why": "„+ Действие“ слага новото най-долу"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "  wheelRange(inp, 0.02);                                   // колелцето",
+  "new": "  // колелцето",
+  "why": "колелцето мени силата на слоя и в Свойства"
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "file": "app/js/transport.js",
+  "old": "  if (!isRunning() || live.pausedAt) return cueAt(i, t);\n",
+  "new": "",
+  "why": "на пауза или спряно местенето не пуска"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  if (live.cued && (live.pausedAt || !isRunning()) && playCued()) return;\n",
+  "new": "",
+  "why": "интервал пуска от избраното място"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  if (!isRunning()) live.cued = null;\n",
+  "new": "",
+  "why": "друга стъпка – избраното място се маха"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  lastStopAt = now; live.cued = null;\n",
+  "new": "  lastStopAt = now;\n",
+  "why": "СТОП маха избраното място"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  live.cued = null;\n  endPauseForGo();",
+  "new": "  endPauseForGo();",
+  "why": "GO на пауза – СЛЕДВА отначало, мястото се забравя"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "? at(e, () => cueElapsed() - e.start) : null;",
+  "new": "? null : null;",
+  "why": "видеото в същата стъпка отива на мястото"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "const f = was != null && vidFrom(n), p",
+  "new": "const f = null, p",
+  "why": "видео от по-рано се мести наравно"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(live.pausedAt || (editing() && !isRunning()))",
+  "new": "(live.pausedAt || !isRunning())",
+  "why": "в Шоу преди началото – само двоен клик"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (ctx && (live.pausedAt || (editing() && !isRunning()))) onRuler(e);",
+  "new": "if (ctx) onRuler(e);",
+  "why": "докато върви – един клик не скача"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "const t = q ?? cueElapsed()",
+  "new": "const t = cueElapsed()",
+  "why": "линията стои на избраното място"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "if (wheelEl !== inp || inp.disabled",
+  "new": "if (inp.disabled",
+  "why": "превъртане, което минава отгоре, не пипа плъзгача"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "    if (n) { inp.value = +inp.value + n * step; inp.dispatchEvent(new Event('input')); }\n",
+  "new": "    if (n) inp.value = +inp.value + n * step;\n",
+  "why": "скролът се чува веднага"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "lvlDrag = false; inp.dispatchEvent(new Event('change')); }, 400);",
+  "new": "lvlDrag = false; }, 400);",
+  "why": "скролът се записва"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "  wheelRange(inp, 0.5);\n",
+  "new": "",
+  "why": "скрол върху силата на звук"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "  wheelRange($('#lvMaster'), 0.02);\n",
+  "new": "",
+  "why": "скрол върху „Общо“"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "    wheelRange(inp, 0.02);\n",
+  "new": "",
+  "why": "скрол върху слой"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "if (c && live.pausedAt) seekTo(live.cue,",
+  "new": "if (c) seekTo(live.cue,",
+  "why": "лентата в СЕГА – само на пауза"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  wallBlack(); ppStage(null);",
+  "new": "  ppStage(null);",
+  "why": "в началото стената е черна"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (a && a.uuid && !vidSame(it, a)) { logLive(tx('Another video is on the wall – it stays')); return; }\n    ",
+  "new": "",
+  "why": "чуждо видео на стената не се маха"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "const it = live.cue < 0 && wallShown && wallShown.it;",
+  "new": "const it = wallShown && wallShown.it;",
+  "why": "GO веднага след връщането – стената е негова"
+ }
+]

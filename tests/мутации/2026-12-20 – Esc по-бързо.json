@@ -1,0 +1,20 @@
+[
+ {
+  "file": "app/js/transport.js",
+  "old": "const STOP_GAP_MS = 250;",
+  "new": "const STOP_GAP_MS = 1000;",
+  "why": "СТОП: нормално темпо (по 0,3 сек) стига до началото"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "const STOP_GAP_MS = 250;",
+  "new": "const STOP_GAP_MS = 0;",
+  "why": "СТОП: много бързото тропане само спира"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "    if (e.repeat && transportState() === 'stopped') return;",
+  "new": "",
+  "why": "СТОП: задържан Esc не връща назад"
+ }
+]

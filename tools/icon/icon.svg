@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Иконата на „Пулт за сценки“ (вариант C, 19.12.2026): тайм-лайнът – слоевете в техните цветове, зелената линия и звезда. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262b33"/><stop offset="1" stop-color="#111317"/></linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#e0b55a"/></linearGradient>
+    <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <g clip-path="url(#sq)">
+    <!-- редовете (слоевете) -->
+    <g>
+      <rect x="196" y="402" width="600" height="86" rx="20" fill="#7b96b8"/>
+      <rect x="290" y="512" width="330" height="86" rx="20" fill="#9d8cc0"/>
+      <rect x="236" y="622" width="560" height="86" rx="20" fill="#74a89b"/>
+      <rect x="390" y="732" width="300" height="86" rx="20" fill="#bba476"/>
+    </g>
+    <!-- зелената линия -->
+    <rect x="455" y="350" width="16" height="500" rx="8" fill="#3fa45b"/>
+    <path d="M425 322 H501 L463 372 Z" fill="#4cb86b"/>
+  </g>
+  <!-- звезда -->
+  <g transform="translate(726 248)">
+    <path d="M0 -106 L15 -15 L90 0 L15 15 L0 106 L-15 15 L-90 0 L-15 -15 Z" fill="url(#star)"/>
+    <path d="M0 -48 L7 -7 L48 0 L7 7 L0 48 L-7 7 L-48 0 L-7 -7 Z" fill="#fff4d6" transform="rotate(45)"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+[
+ {
+  "file": "app/js/ui-live.js",
+  "old": "  $('#nowBox').className = 'now-box' + (!cue ? '' : st === 'running' ? (paused ? ' pause' : ' run') : ' stop');",
+  "new": "  $('#nowBox').className = 'now-box';",
+  "why": "рамката на СЕГА горе е по състоянието"
+ }
+]

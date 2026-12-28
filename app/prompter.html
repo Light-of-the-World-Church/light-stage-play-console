@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prompter – Play</title>
+<style>
+  :root { --fs: 9vh; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; cursor: none;
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+  #wrap { height: 100%; display: flex; flex-direction: column; padding: 3vh 4vw 2.5vh; box-sizing: border-box; }
+  #scene { color: #6b7280; font-size: 2.6vh; letter-spacing: .08em; text-transform: uppercase; min-height: 3vh; }
+  #who { color: #fcd34d; font-weight: 800; font-size: calc(var(--fs) * .62); margin-top: 1.5vh; min-height: 1em; }
+  #text { flex: 1; font-size: var(--fs); font-weight: 700; line-height: 1.22; overflow: hidden; margin-top: 1vh; }
+  #text.idle { color: #4b5563; font-weight: 500; }
+  #next { color: #9ca3af; font-size: calc(var(--fs) * .36); border-top: 2px solid #262626; padding-top: 1.4vh; min-height: 1.3em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #next b { color: #d1d5db; }
+  #badge { position: fixed; top: 2.5vh; right: 3vw; background: #f59e0b; color: #000; font-weight: 800; padding: .8vh 1.4vw;
+    border-radius: 1.2vh; font-size: 3vh; display: none; }
+  #help { position: fixed; left: 2vw; bottom: 1vh; color: #333; font-size: 1.6vh; }
+  #echo { position: fixed; right: 2vw; bottom: 1vh; color: #555; font-size: 1.6vh; opacity: 0; transition: opacity .6s; }
+  #echo.on { opacity: 1; transition: none; }
+  #waiting { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; color: #444; font-size: 3vh; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="scene"></div>
+  <div id="who"></div>
+  <div id="text" class="idle">Waiting…</div>
+  <div id="next"></div>
+</div>
+<div id="badge">▶ PLAYING THE RECORDING</div>
+<div id="help">F – full screen · + / − – size · Enter, Space, Esc, arrows – as in the console</div>
+<div id="echo"></div>
+<script src="/lang.js"></script>
+<script src="lang/bg.js"></script>
+<script src="js/lang.js"></script>
+<script>
+  let fs = +localStorage.getItem('prompterFs') || 9;
+  const $ = id => document.getElementById(id);
+  const setFs = v => { fs = Math.min(20, Math.max(3, v)); localStorage.setItem('prompterFs', fs); document.documentElement.style.setProperty('--fs', fs + 'vh'); fit(); };
+  function fit() {
+    const t = $('text'); let size = fs;
+    t.style.fontSize = size + 'vh';
+    while (t.scrollHeight > t.clientHeight + 2 && size > 2.5) { size -= 0.25; t.style.fontSize = size + 'vh'; }
+  }
+  function render(s) {
+    $('scene').textContent = [s.scene, s.cue].filter(Boolean).join('  ·  ');
+    $('who').textContent = s.who || '';
+    const t = $('text');
+    if (s.text) { t.textContent = s.text; t.classList.remove('idle'); }
+    else { t.textContent = s.cue ? '' : tx('Waiting…'); t.classList.add('idle'); }
+    $('badge').style.display = s.backup ? 'block' : 'none';
+    $('next').innerHTML = '';
+    if (s.next) { const b = document.createElement('b'); b.textContent = tx('Next – ') + (s.next.who || tx('line')) + ': '; $('next').append(b, s.next.text || ''); }
+    fit();
+  }
+  // ?test – пробният пулт (друг канал: клавишите от пробен суфльор не стигат до истинския пулт)
+  const bc = new BroadcastChannel(new URLSearchParams(location.search).has('test') ? 'scenka-test' : 'scenka');
+  // пултовете, които са писали наскоро; клавишите отиват само на един – този, който върви (после – последния)
+  const pults = new Map();
+  function target() {
+    let best = null;
+    for (const [id, p] of pults) if (Date.now() - p.at < 15000 && (!best || p.run > best.run || (p.run === best.run && p.at >= best.at))) best = { id, run: p.run, at: p.at };
+    return best ? best.id : null;
+  }
+  bc.onmessage = e => {
+    const s = e.data; if (!s || s.type !== 'state') return;
+    if (s.from) pults.set(s.from, { run: !!s.run, at: Date.now() });
+    if (!s.from || s.from === target()) render(s);                   // два отворени пулта – показва този, който върви
+  };
+  const hello = () => bc.postMessage({ type: 'hello', focus: document.hasFocus() });
+  hello();
+  setInterval(hello, 5000);     // пултът вижда, че суфльорът е отворен („Преди началото“) и дали клавишите са тук
+  addEventListener('focus', () => bc.postMessage({ type: 'focus', on: true }));
+  addEventListener('blur', () => bc.postMessage({ type: 'focus', on: false }));
+  addEventListener('pagehide', () => bc.postMessage({ type: 'focus', on: false }));
+  setFs(fs);
+  addEventListener('resize', fit);
+  // клавишите на представлението отиват в пулта (суфльорът и пултът са на един компютър)
+  const FWD = { Enter: 'GO', NumpadEnter: 'GO', Space: tx('Space','page'), Escape: tx('STOP'), ArrowUp: tx('NEXT ↑'), ArrowLeft: tx('NEXT ↑'), ArrowDown: tx('NEXT ↓'), ArrowRight: tx('NEXT ↓'), KeyB: tx('recording') };
+  let echoT = 0;
+  function echo(t) { const el = $('echo'); el.textContent = t; el.classList.add('on'); clearTimeout(echoT); echoT = setTimeout(() => el.classList.remove('on'), 900); }
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (FWD[e.code]) {
+      e.preventDefault();
+      const to = target();
+      if (!to) { echo(tx('no console')); return; }
+      bc.postMessage({ type: 'key', key: e.key, code: e.code, repeat: e.repeat, to });
+      if (!e.repeat) echo(tx('→ console: ') + FWD[e.code]);
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F' || e.key === 'ф' || e.key === 'Ф') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    if (e.key === '+' || e.key === '=') setFs(fs + 0.5);
+    if (e.key === '-' || e.key === '_') setFs(fs - 0.5);
+  });
+  setTimeout(() => $('help').style.display = 'none', 8000);
+</script>
+</body>
+</html>

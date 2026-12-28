@@ -1,0 +1,134 @@
+[
+ {
+  "file": "app/js/transport.js",
+  "old": "ppLayout('start'); }",
+  "new": "}",
+  "why": "първото GO слага изгледа"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": " ppLayout('end');",
+  "new": "",
+  "why": "в началото изгледът се връща"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (!cur.name || cur.name === p.lookName) return; ",
+  "new": "  if (!cur.name) return; ",
+  "why": "пултът, отворен наново, не помни собствения си Look"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "      if (cur.uuid === layout) return; ",
+  "new": "",
+  "why": "пултът, отворен наново, не помни собствения си изглед"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if ((await curLook()).name === w.set) {",
+  "new": "  {",
+  "why": "Look, сменен на ръка, не се пипа"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "        if ((await curLayout(w.screen)).uuid === w.set) {",
+  "new": "        {",
+  "why": "изглед, сменен на ръка, не се пипа"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "await lookRemember(p).catch(() => {});",
+  "new": "await lookRemember(p);",
+  "why": "непрочетен Look не спира сценката"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": ".find(x => x.screen && x.screen.uuid === screen)",
+  "new": ".find(x => x.screen)",
+  "why": "изгледът на избрания екран"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  saveWas('look', null);\n",
+  "new": "",
+  "why": "върнатият Look се забравя"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "        return saveWas('layout', null);",
+  "new": "        return;",
+  "why": "върнатият изглед се забравя"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "      if (!screen || !layout) return;",
+  "new": "",
+  "why": "без избран изглед – нищо"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (!p.enabled) return;\n  return (layoutQueue",
+  "new": "  return (layoutQueue",
+  "why": "изключена стена – нищо"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  ppStage(null); await Promise.all([ppLook('end'), ppLayout('end')]);",
+  "new": "  await Promise.all([ppLook('end'), ppLayout('end')]); ppStage(null);",
+  "why": "„Върни“: първо репликата, после Look"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  await null; await Promise.all([ppQueue, layoutQueue]); ",
+  "new": "",
+  "why": "проверката чака връщането"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "(await curLook()).name === w.look.set) left",
+  "new": "w.look) left",
+  "why": "ред само ако Look още е за сценката"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "(await curLayout(w.layout.screen)).uuid === w.layout.set) left",
+  "new": "w.layout) left",
+  "why": "ред само ако изгледът още е за сценката"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": " && !!(await curLayout(p.stageScreen)).uuid;",
+  "new": ";",
+  "why": "липсващ екран се казва"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (I.layout === false) return",
+  "new": "  if (false) return",
+  "why": "липсващ изглед се казва"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (same.length > 1) x.lib =",
+  "new": "if (false) x.lib =",
+  "why": "еднакви имена се различават"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "if (wr) row(",
+  "new": "if (false) row(",
+  "why": "ред „Екрани“ в „Преди началото“"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  await null; await Promise.all(",
+  "new": "  await Promise.all(",
+  "why": "проверката чака и пратеното веднага след нея"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "return Array.isArray(r) ? r : []; };",
+  "new": "return r; };",
+  "why": "липсващ списък не скрива другите избори"
+ }
+]

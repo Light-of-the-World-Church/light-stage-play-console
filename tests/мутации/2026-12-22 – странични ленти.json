@@ -1,0 +1,50 @@
+[
+ {
+  "file": "app/js/main.js",
+  "old": "dir = s === 'L' ? 1 : -1;",
+  "new": "dir = 1;",
+  "why": "дясната лента се влачи наобратно"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "innerWidth - sideW(s === 'L' ? 'R' : 'L') - MID_MIN)",
+  "new": "innerWidth)",
+  "why": "средата пази място"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "'scenka.' + k + s + '.' + mode;",
+  "new": "'scenka.' + k + s;",
+  "why": "отделно за Шоу и Редакция"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true;",
+  "new": "moved = true;",
+  "why": "само клик не записва"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "const sideFolded = s => !tour && ",
+  "new": "const sideFolded = s => ",
+  "why": "обиколката отваря свитите"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "lastListKey = ''; lastListCue = -2; ",
+  "new": "",
+  "why": "отворен пак, списъкът е на текущата"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "localStorage.removeItem(sideKey('sideW', s)); sidesChanged(s);",
+  "new": "sidesChanged(s);",
+  "why": "двоен клик – както беше"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "e.button !== 0 || sideFolded(s) || ",
+  "new": "e.button !== 0 || ",
+  "why": "свитата не се влачи"
+ }
+]

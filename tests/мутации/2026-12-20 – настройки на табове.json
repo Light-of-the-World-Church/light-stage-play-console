@@ -1,0 +1,62 @@
+[
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "onclick: () => pickTab(t.k) }",
+  "new": "}",
+  "why": "клик на таба го показва"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "    for (const p of panels) p.hidden = p.dataset.tab !== k;\n",
+  "new": "",
+  "why": "видим е само единият таб"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "  if (typeof tab === 'string') setTab = tab;",
+  "new": "  if (typeof tab === 'string') {}",
+  "why": "openSettings('program') – направо на таба"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "  function pickTab(k) {\n    setTab = k;",
+  "new": "  function pickTab(k) {",
+  "why": "помни последния таб"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "addEventListener('click', () => openSettings('program'));",
+  "new": "addEventListener('click', openSettings);",
+  "why": "изходът горе → „Програма“"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "ppBox,\n      ",
+  "new": "",
+  "why": "суфльорът – в таба на проекта"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "{ k: 'versions', name: tx('Versions'), sub: tx('copies of the script'), body: versions },\n  ]",
+  "new": "editing() ? { k: 'versions', name: tx('Versions'), sub: tx('copies of the script'), body: versions } : null,\n  ].filter(Boolean)",
+  "why": "„Версии“ – и в Шоу (нищо не се крие)"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "),\n    lock ? ",
+  "new": "),\n    false ? ",
+  "why": "в Шоу казва защо връщането е заключено"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "  if (!tabs.some(t => t.k === setTab)) setTab = tabs[0].k;     // непознат таб → първият\n",
+  "new": "",
+  "why": "непознат таб → първият"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "l,\n    lock ? h",
+  "new": "l,\n    false ? h",
+  "why": "списъкът с версии казва, че е само за разглеждане"
+ }
+]

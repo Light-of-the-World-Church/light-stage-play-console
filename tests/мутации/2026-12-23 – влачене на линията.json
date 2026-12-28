@@ -1,0 +1,104 @@
+[
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "window.addEventListener('pointerup', up, true)",
+  "new": "e.currentTarget.addEventListener('pointerup', up, true)",
+  "why": "пускането се слуша само на хванатия елемент (старата грешка)"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "window.addEventListener('pointermove', mv, true)",
+  "new": "e.currentTarget.addEventListener('pointermove', mv, true)",
+  "why": "местенето се слуша само на хванатия елемент"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (ev.pointerType !== 'mouse' || (ev.buttons & 1)) {",
+  "new": "if (true) {",
+  "why": "изтървано пускане – остава хваната"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(near,",
+  "new": "(false,",
+  "why": "накъсано пускане – линията се връща (грешката от 24.12)"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "    if (ev.pointerId !== id) return;\n",
+  "new": "",
+  "why": "друг показалец мести"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "  if (scrub && curCue() !== scrub.cue) return scrub.stop();",
+  "new": "",
+  "why": "смяна на стъпка – скок в другата"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (ok && s.moved) seekTo",
+  "new": "if (s.moved) seekTo",
+  "why": "прекъснато влачене – скача"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "const held = !!scrub && scrub.t != null;",
+  "new": "const held = false;",
+  "why": "прерисувана по средата – линията не е при мишката"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "    if (curCue() !== cue) return stop();",
+  "new": "",
+  "why": "маркерът „край“ мести чужда стъпка"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (ok && curCue() === cue) setCueEnd(cue, t);",
+  "new": "if (ok) setCueEnd(cue, t);",
+  "why": "„край“ се пуска в друга стъпка"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "const dx = ev.clientX - x0, b = $('#timeline .blk[data-id=\"' + it.id + '\"]');",
+  "new": "const dx = ev.clientX - x0;",
+  "why": "блокът: мести се старият, вече махнат елемент"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "      if (!ok) overCue = overLane = null;",
+  "new": "",
+  "why": "прекъснато влачене на блок – отива в друга стъпка"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(near,",
+  "new": "(true,",
+  "why": "изтървано пускане далеч оттук – скок"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "ev.pointerType === 'mouse'",
+  "new": "false",
+  "why": "прекъсната мишка – линията се връща"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "ev.pointerType === 'mouse'",
+  "new": "true",
+  "why": "прекъснат пръст – скок"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "    if (near) move(ev);\n",
+  "new": "",
+  "why": "накъсано пускане – губи последното местене"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "transportState(), dragEnd, peakDb",
+  "new": "transportState(), peakDb",
+  "why": "състоянието не казва как е свършило влаченето"
+ }
+]

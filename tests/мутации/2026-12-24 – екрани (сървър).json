@@ -1,0 +1,14 @@
+[
+ {
+  "file": "server.py",
+  "old": "except (urllib.error.HTTPError, ValueError):\n                out[k] = None",
+  "new": "except (ZeroDivisionError):\n                out[k] = None",
+  "why": "едно липсващо скрива всички екрани"
+ },
+ {
+  "file": "server.py",
+  "old": "\"time\": \"v1/transport/presentation/time\"}",
+  "new": "\"time\": \"v1/transport/presentation/play\"}",
+  "why": "четенето пуска видеото"
+ }
+]

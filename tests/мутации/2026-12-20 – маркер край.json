@@ -1,0 +1,92 @@
+[
+ {
+  "file": "app/js/transport.js",
+  "old": "  if (manualEnd(cue)) return live.cue === n && cueElapsed() >= cue.endAt - 0.01;",
+  "new": "",
+  "why": "ръчен край: само времето решава (по-рано / по-късно)"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  if (manualEnd(cue) && cue.endAt > offset) live.timers.push(setTimeout(() => checkAuto(n), (cue.endAt - offset) * 1000 + 10));",
+  "new": "",
+  "why": "маркерът пуска края точно навреме"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "    if (manualEnd(cue) && cue.endAt > el) live.timers.push(setTimeout(() => checkAuto(n), (cue.endAt - el) * 1000 + 10));",
+  "new": "",
+  "why": "след пауза ръчният край пак идва навреме"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "manualEnd(show.cues[n]) ? 0 : Math.max(0, +show.cues[n].endDelay || 0);",
+  "new": "Math.max(0, +show.cues[n].endDelay || 0);",
+  "why": "с ръчен край изчакването не важи"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "const hasEnd = c => !!c && (manualEnd(c) || c.items.some(endsItself));",
+  "new": "const hasEnd = c => !!c && c.items.some(endsItself);",
+  "why": "ръчен край = стъпката има край"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "    t = Math.max(t, endsItself(i) && d ? s + d : s);",
+  "new": "    t = Math.max(t, d ? s + d : s);",
+  "why": "краят по блоковете: музиката в цикъл не се брои"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "if (toNext) cue.end = 'next';",
+  "new": "",
+  "why": "влачен край на „чака GO“ → сама към следващата"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "const tlSpan = cue => Math.max(10, Math.max(cueLength(cue), endMarkAt(cue) + 0.5) * TL_EXTRA);",
+  "new": "const tlSpan = cue => Math.max(10, cueLength(cue) * TL_EXTRA);",
+  "why": "маркерът се побира в тайм-лайна"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "    if (t == null && Math.abs(ev.clientX - x0) < 3) return;",
+  "new": "",
+  "why": "клик по маркера не го мести"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (editing() && manualEnd(cue)) setCueEnd(cue, null);",
+  "new": "",
+  "why": "двоен клик – пак по блоковете"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "  if (afterEnd) cls.push('after-end');",
+  "new": "",
+  "why": "блоковете след края са бледи"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(i + 1 < show.cues.length ? '→ ' + (i + 2) : tx('end')",
+  "new": "tx('end'",
+  "why": "флагчето казва накъде"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "if (!man) ",
+  "new": "",
+  "why": "Свойства: с ръчен край – без изчакване"
+ },
+ {
+  "file": "app/js/ui-list.js",
+  "old": "fmtClock(stepLen(c))",
+  "new": "fmtClock(cueLength(c))",
+  "why": "списъкът показва дължината до ръчния край"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "      : ' / ' + fmtClock(stepLen(cue)) + (willGo",
+  "new": "      : ' / ' + fmtClock(cueLength(cue)) + (willGo",
+  "why": "часовникът в СЕГА – до ръчния край"
+ }
+]

@@ -1,0 +1,14 @@
+# made while working
+__pycache__/
+*.pyc
+.DS_Store
+server.log
+ап.log
+backups/
+CLAUDE.local.md
+
+# plays never belong here
+Проекти/
+Архиви/
+*.zip
+*.app/

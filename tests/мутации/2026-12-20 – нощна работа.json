@@ -1,0 +1,236 @@
+[
+ {
+  "file": "app/js/transport.js",
+  "old": "quick) { toast(tx('Stopped. To go back, press STOP again, a little slower.'));",
+  "new": "false) {",
+  "why": "СТОП: тропането по Esc не връща назад"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "live.pausedAt || live.autoAt || live.holdAuto) return;",
+  "new": "live.pausedAt || live.autoAt) return;",
+  "why": "„Задръж“ спира само-продължаването"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "return (w.length > GOCUE_WORDS ? '…' : '') + w.slice(-GOCUE_WORDS).join(' ');",
+  "new": "return '';",
+  "why": "„GO, когато чуеш: …“"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "done ? (talking && live.stoppedAt == null ?",
+  "new": "done ? (false ?",
+  "why": "честно състояние: реплика на живо ≠ чака GO"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "else if (editing() || live.cue < 0 || armedTwice('home'",
+  "new": "else if (true || armedTwice('home'",
+  "why": "Home в Шоу – само при второ натискане"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "if ((!editing() || isRunning()) && show.settings.pp.enabled && !armedTwice(",
+  "new": "if (false && show.settings.pp.enabled && !armedTwice(",
+  "why": "стената не се изключва с едно натискане"
+ },
+ {
+  "file": "app/style.css",
+  "old": "body.show-mode.nofocus #focusWarn { display: block; }",
+  "new": "",
+  "why": "червена ивица при изгубен фокус"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  saveResume();\n  updateDuck();",
+  "new": "  updateDuck();",
+  "why": "„Продължи от стъпка N“ след презареждане"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "  if (pre) { renderPreflight(lb); return; }",
+  "new": "  if (pre) return;",
+  "why": "„Преди началото“ в Шоу"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "    closeModal();                                   // Шоу",
+  "new": "    return;                                   // Шоу",
+  "why": "прозорец в Шоу не „изяжда“ GO"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "  if (tourOpen()) return tourKeyDown(e);",
+  "new": "",
+  "why": "обиколката не пуска GO/СТОП"
+ },
+ {
+  "file": "app/js/ui-tour.js",
+  "old": "(isRunning()",
+  "new": "(false",
+  "why": "обиколката не тръгва, докато върви"
+ },
+ {
+  "file": "app/style.css",
+  "old": "body.show-mode .lane.empty { display: none; }",
+  "new": "",
+  "why": "празните слоеве скрити в Шоу"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "MORE('audio'",
+  "new": "h('div', null",
+  "why": "Свойства: рядкото е под „Още“"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "const lk = projLocked(); if (lk) return toast(lk, true);",
+  "new": "",
+  "why": "„Върни версия“ забранено, докато върви"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": " || isRunning()",
+  "new": "",
+  "why": "▶ на файл неактивен, докато върви"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "(a.tagName === 'BUTTON' || (a.tagName === 'INPUT' && a.type === 'range'))",
+  "new": "a.tagName === 'BUTTON'",
+  "why": "плъзгачът пуска фокуса"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "  if (fold) { document.body.style.setProperty('--bottomH', TL_BAR_H + 'px'); return; }",
+  "new": "",
+  "why": "▾ скрива тайм-лайна"
+ },
+ {
+  "file": "app/index.html",
+  "old": "class=\"ghost edit-only\" title=\"The project’s audio files\"",
+  "new": "class=\"ghost\" title=\"The project’s audio files\"",
+  "why": "„Файлове“ скрити в Шоу"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "tx('Click a row – opens the block to fill in.')",
+  "new": "'Клик на ред – отваря елемента за попълване.'",
+  "why": "правило за текст: забранени думи"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "tx('Pause (Space) – sound and clock stop · the wall stays')",
+  "new": "'Пауза (интервал) – звукът, часовникът и отброяването спират на място, а още веднъж продължава оттам, откъдето беше спряно'",
+  "why": "правило за текст: дълга подсказка"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "$('#btnGo').classList.toggle('ready', done && !talking",
+  "new": "$('#btnGo').classList.toggle('ready', false && !talking",
+  "why": "GO свети, когато е ред"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "$('#nextNote').textContent = nx && nx.notes ? firstSentence(nx.notes) : '';",
+  "new": "$('#nextNote').textContent = '';",
+  "why": "бележката на СЛЕДВА"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "  $('#btnStop small').textContent = stopNextText();",
+  "new": "",
+  "why": "надпис под СТОП какво ще стане"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "if (editing() || short.length >= full.length",
+  "new": "if (true || short.length >= full.length",
+  "why": "бележката в Шоу – първото изречение"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "const again = done && ctx && st === 'running' && v.file ?",
+  "new": "const again = false ?",
+  "why": "„▶ Пак“ за изигран глас"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "ue, () => renderInspector())",
+  "new": "ue)",
+  "why": "„Повтаря се“ сменя обяснението веднага"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "const lowName = n => /^\\p{Lu}\\p{Ll}/u.test(n) ? n[0].toLowerCase() + n.slice(1) : n;",
+  "new": "const lowName = n => n.toLowerCase();",
+  "why": "„LED Стена“ не става „led стена“"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "n + ' ' + (n === 1 ? one : many) : '';",
+  "new": "n + ' ' + many : '';",
+  "why": "„1 файл“, не „1 файла“"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "tx('NOW')",
+  "new": "'ВЪРВИ'",
+  "why": "речник: „ВЪРВИ“ (цяла дума, кирилица)"
+ },
+ {
+  "file": "app/js/core.js",
+  "old": "tx('Screen – pictures and videos on the wall (ProPresenter)')",
+  "new": "'Екран – картини и фонове в ProPresenter'",
+  "why": "речник: „фон“ (цяла дума)"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "tx('Test tone')",
+  "new": "'Тест звук'",
+  "why": "речник: „Тест звук“ в „Преди началото“"
+ },
+ {
+  "file": "app/style.css",
+  "old": "#tlWrap { container-type: inline-size; }",
+  "new": "",
+  "why": "лентата на тайм-лайна не прелива под Свойства"
+ },
+ {
+  "file": "app/js/audio.js",
+  "old": "AllowedError') return tx('the browser blocked the sound – click once in the console and play again');\n  if (n === 'Not",
+  "new": "",
+  "why": "грешка при пускане – на български"
+ },
+ {
+  "file": "app/style.css",
+  "old": ".keys { width: 100%; border-collapse: collapse; table-layout: fixed; }",
+  "new": ".keys { border-collapse: collapse; }",
+  "why": "Помощ: колоните една под друга"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "  if (!show || live.cue < 0) return '';\n",
+  "new": "  if (!show) return '';\n",
+  "why": "тревогата – само след първото GO"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (ch && live.cue < 0) renderLive(); renderAlarm();",
+  "new": "if (ch && live.cue < 0) renderLive();",
+  "why": "тревога: стената не отговаря"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "if (ctx && !outState.ok && !outState.test) out.push(",
+  "new": "if (false) out.push(",
+  "why": "тревога: няма звук"
+ },
+ {
+  "file": "app/style.css",
+  "old": "  position: sticky; top: 0; z-index: 3; background: var(--panel);   /* сцената остава горе",
+  "new": "  /* сцената остава горе",
+  "why": "сцената остава горе в списъка"
+ }
+]

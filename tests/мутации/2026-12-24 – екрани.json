@@ -1,0 +1,134 @@
+[
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "if (media && k.media)",
+  "new": "if (media)",
+  "why": "картината се показва и на екран, на който Look-ът я спира"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "if (L.slide && k.slide)",
+  "new": "if (L.slide)",
+  "why": "репликата излиза и на стената"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "if (d.on === false) return",
+  "new": "if (false) return",
+  "why": "изключен екран изглежда включен"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "if (++scrFails >= 2)",
+  "new": "if (++scrFails >= 1)",
+  "why": "едно изпуснато четене мига"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "if (scrErr) box.append(",
+  "new": "if (false) box.append(",
+  "why": "след прекъсване показва старо като сегашно"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "scrBusy || !scrOpen() ||",
+  "new": "scrBusy ||",
+  "why": "чете и докато е свит"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "const p = scrPicked(); return p ? p.includes(s.name) :",
+  "new": "return",
+  "why": "изборът на екрани не се помни"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": ".sort((x, y) => rank(x) - rank(y))",
+  "new": "",
+  "why": "екранът за децата не е до стената"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "return p ? l.sort((a, b) => p.indexOf(a.name) - p.indexOf(b.name)) : l;",
+  "new": "return l;",
+  "why": "подредбата на оператора не се помни"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "at.after ? 1 : 0), 0, name",
+  "new": "0), 0, name",
+  "why": "пуснат отдясно – застава отляво"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "best.d < DROP_NEAR ? best : null",
+  "new": "true ? best : null",
+  "why": "пуснат далеч – пак мести"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "if (!box || scrDrag) return;",
+  "new": "if (!box) return;",
+  "why": "картите се сменят под мишката"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "SCR_GAP * (r.length - 1)) / sums[k]);",
+  "new": "SCR_GAP * (r.length - 1)) / sums[k] * .8);",
+  "why": "остава празно в реда"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "area = Math.min(...rows.flatMap",
+  "new": "area = Math.max(...rows.flatMap",
+  "why": "един екран е огромен, другите – дребни"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "$('#side').clientHeight * SCR_PART, 90, scrRoom()), fit",
+  "new": "$('#side').clientHeight * SCR_PART, 90, 5000), fit",
+  "why": "екраните изяждат Свойства и „Звучи сега“"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "sideClamp('R', w)); applySides(); } else",
+  "new": "w); applySides(); } else",
+  "why": "ъгълът записва широчина без граница"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "}, () => { scrSizing = false; document.body",
+  "new": "}, () => { document.body",
+  "why": "след влачене остава празно отдолу"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "home = editing() || sideFolded('R') ? $('.now-cols') : $('#side');",
+  "new": "home = $('.now-cols');",
+  "why": "„Звучи сега“ не се мести под екраните"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "home = editing() || sideFolded('R') ?",
+  "new": "home = editing() ?",
+  "why": "свитата лента скрива „Звучи сега“"
+ },
+ {
+  "file": "app/style.css",
+  "old": "#live { container: live / inline-size; }",
+  "new": "",
+  "why": "бутоните не се съобразяват с тясната среда"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "height < Math.min(H, scrRoom()) - 4) w += 4;",
+  "new": "height < 0) w += 4;",
+  "why": "дърпане надолу не увеличава нищо"
+ },
+ {
+  "file": "app/js/ui-screens.js",
+  "old": "  try { if (scrData) all = scrList(scrData); } catch {",
+  "new": "  if (scrData) all = scrList(scrData); if (false) {",
+  "why": "неочакван отговор не спира пулта"
+ }
+]

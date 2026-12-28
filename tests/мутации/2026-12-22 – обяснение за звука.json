@@ -1,0 +1,62 @@
+[
+ {
+  "file": "app/js/propresenter.js",
+  "old": "    if (has === false) return SEC(",
+  "new": "    if (false) return SEC(",
+  "why": "видео без звук – казва го"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "    vidSnd[name] = null;\n",
+  "new": "",
+  "why": "пита сървъра веднъж за видео"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "vidSnd[name] = r.sound; renderInspector(); renderLive(); })",
+  "new": "vidSnd[name] = r.sound; })",
+  "why": "Свойства се обновяват, щом се знае"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "&& (sndPult(i) || sndNone(i) || vidHasSnd(i.targetName)))",
+  "new": ")",
+  "why": "Преди началото – само видеата със звук"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (vidHasSnd(name) != null) say(); else",
+  "new": "  ",
+  "why": "избрано видео със звук – казва веднага"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "S.silent = how === 'none' ? [...rest, it.target] : rest;",
+  "new": "S.silent = how === 'none' ? [...rest, it.target] : S.silent;",
+  "why": "„без звук“ се маха"
+ },
+ {
+  "file": "app/js/core.js",
+  "old": "isVid(it) && !sndPult(it) && (show.settings.pp.silent || []).includes(it.target)",
+  "new": "isVid(it) && !sndPult(it) && !!it.silent",
+  "why": "„без звук“ важи за видеото навсякъде"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "isVid(it) && !sndPult(it) && !sndNone(it) && layerOn",
+  "new": "isVid(it) && !sndPult(it) && layerOn",
+  "why": "„без звук“ не е в Звучи сега"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "...top.map(p => ({ p })), ...held, ...own",
+  "new": "...top.map(p => ({ p })), ...own",
+  "why": "видео от по-рано със звук от ProPresenter се вижда"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "sndNone(i)",
+  "new": "false",
+  "why": "Преди началото напомня за „без звук“"
+ }
+]

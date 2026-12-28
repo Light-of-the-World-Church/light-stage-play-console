@@ -1,0 +1,808 @@
+/* =====================================================================
+   Сценка – вид на пулта.
+   Правило: сиво по подразбиране.
+   • Ярки цветове – САМО за състояние:
+       зелено  = върви / GO        жълто = СЛЕДВА (standby) / предупреждение
+       червено = СТОП / грешка     синьо = избран елемент за редакция
+   • Приглушени (глухи) цветове – вид на елемента, винаги заедно със знака:
+       ♪ музика – стоманено синьо   ❝ глас – пепелява лавандула   ● дете – пясък
+       ♫ песен – пепеляво розово    ▭ екран – приглушено тюркоазено   ↘ спри – сиво
+   ===================================================================== */
+:root {
+  --bg: #111317; --panel: #171a1f; --panel2: #1e2228; --panel3: #262b32; --panel4: #2f353d;
+  --line: #2a2f37; --line2: #3a4049;
+  --text: rgba(255,255,255,.90); --text2: rgba(255,255,255,.62); --text3: rgba(255,255,255,.50);   /* .40 беше трудно четимо в тъмна зала (одит 20.12) */
+  --go: #3fa45b; --go-hi: #7ee29a; --go-bg: #1d4f2d; --go-tint: rgba(63,164,91,.12);
+  --sb: #d6a536; --sb-tint: rgba(214,165,54,.09);
+  --sb-next: #74694a; --sb-next-tint: rgba(116,105,74,.04);   /* СЛЕДВА – приглушено жълто, почти сиво (20.12: три пъти по молба – да не бърка със СЕГА) */
+  --pause: #9dbcff; --pause-bg: rgba(122,160,255,.16);
+  --stop: #e5534b; --stop-hi: #ff9a92; --stop-bg: #4a1f1d;
+  --sel: #5b8def; --sel-tint: rgba(91,141,239,.13);
+  --label-w: 136px; --lane-h: 40px; --listW: 380px; --inspW: 380px;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  /* вид на елемента – приглушени */
+  --c-music: #7b96b8; --c-voice: #9d8cc0; --c-line: #bba476; --c-song: #bb8aa0; --c-pp: #74a89b; --c-fade: #8b93a0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 13px/1.35 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  /* Подредба: стъпките вляво на цялата височина; в средата управлението горе и тайм-лайнът долу;
+     вдясно на цялата височина – „Екрани“, под тях „Свойства“ (Редакция) или „Звучи сега“ (Шоу). #main и #bottom са само обвивки (display: contents). */
+  display: grid; overflow: hidden;
+  grid-template-columns: var(--listW) minmax(0, 1fr) var(--inspW);
+  grid-template-rows: 48px minmax(0, 1fr) var(--bottomH, 340px);
+  grid-template-areas: "top top top" "cues live insp" "cues tl insp";
+  -webkit-font-smoothing: antialiased;
+}
+body.show-mode .edit-only { display: none !important; }
+.hidden { display: none !important; }
+.spacer { flex: 1; }
+.dim { color: var(--text2); }
+.empty { color: var(--text3); font-style: italic; padding: 8px 2px; font-size: 12px; }
+
+/* ---------- бутони ---------- */
+button {
+  font: inherit; color: var(--text); background: var(--panel3); border: 1px solid var(--line2);
+  border-radius: 6px; padding: 6px 11px; cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--panel4); }
+button:disabled { opacity: .38; cursor: default; }
+button.sm { padding: 4px 9px; font-size: 12px; }
+button.xs { padding: 2px 7px; font-size: 11.5px; border-radius: 5px; }
+button.ghost { background: transparent; border-color: transparent; color: var(--text2); }
+button.ghost:hover:not(:disabled) { background: var(--panel3); color: var(--text); }
+button.primary { background: var(--panel4); border-color: #6b7482; font-weight: 600; }
+button.danger { color: var(--stop-hi); border-color: #5a2b2a; }
+button.danger:hover:not(:disabled) { background: var(--stop-bg); }
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line2);
+  border-radius: 6px; padding: 5px 8px; width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sel); }
+input[type=range] { padding: 0; border: 0; background: transparent; accent-color: #9aa3b0; }
+input[type=checkbox] { width: auto; accent-color: var(--sel); }
+textarea { resize: vertical; }
+kbd { font: 11.5px var(--mono); background: var(--panel3); border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+
+/* ---------- 1. горна лента ---------- */
+#top {
+  display: flex; align-items: center; gap: 14px; padding: 0 12px;
+  background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0;
+}
+/* пробен адрес (?test) – личи от пръв поглед */
+body.test-mode #top { box-shadow: inset 0 3px 0 #d9a73a; }
+body.edit-mode #top { box-shadow: inset 0 -2px 0 var(--sel); }                       /* Редакция: синя линия под лентата */
+body.edit-mode.test-mode #top { box-shadow: inset 0 3px 0 #d9a73a, inset 0 -2px 0 var(--sel); }
+#testTag { flex: none; font: 800 11px var(--mono); letter-spacing: .08em; color: #1d1a12; background: #d9a73a;
+  border-radius: 5px; padding: 3px 7px; text-decoration: none; }
+#testTag:hover { background: #e8bb52; }
+.start-box .test-note { color: #e8bb52; font-weight: 700; }
+/* стар сървър: какво да направиш (екранът „Започни“ и прозорецът от „Преди началото“) */
+.start-box .srv-note { margin-top: 14px; padding: 10px 12px; border: 1px solid #8a6a1f; border-radius: 8px; background: rgba(232,187,82,.08); text-align: left; }
+.srv-help p { margin: 0 0 6px; color: var(--text2); font-size: 13px; }
+.srv-help p b { color: #f3d58c; }
+.srv-path { font: 12px ui-monospace, Menlo, monospace; color: var(--text); background: rgba(0,0,0,.25); padding: 6px 8px; border-radius: 6px; margin: 4px 0 8px; overflow-wrap: anywhere; user-select: text; }
+.start-box .test-note a { color: #f3d58c; }
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.title-btn { font-size: 14px; font-weight: 700; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 6px;
+  padding: 2px 7px; margin-left: -7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.title-btn:hover { border-color: var(--line2); background: var(--panel2); }
+.clock { font: 13px var(--mono); color: var(--text2); }
+.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 7px; overflow: hidden; flex: none; }
+.seg button { border: 0; border-radius: 0; background: transparent; color: var(--text2); padding: 5px 13px; font-size: 12.5px; }
+.seg button + button { border-left: 1px solid var(--line2); }
+.seg button.on { background: var(--panel4); color: var(--text); font-weight: 600; }
+.chips { display: flex; gap: 6px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px; background: transparent; border: 1px solid var(--line2);
+  border-radius: 999px; padding: 3px 11px 3px 9px; font-size: 12px; color: var(--text2); white-space: nowrap;
+  max-width: 300px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 70px;
+}
+.chip span { overflow: hidden; text-overflow: ellipsis; }
+.chip .led { width: 8px; height: 8px; border-radius: 50%; background: #59606b; flex: none; }
+.chip.ok .led { background: var(--go); }
+.chip.warn .led { background: var(--sb); }
+.chip.bad { border-color: var(--stop); color: var(--stop-hi); }
+.chip.bad .led { background: var(--stop); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.mixer { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; padding: 5px 0 4px; border-bottom: 1px solid var(--line); }
+.mixer #meter { grid-column: 1 / -1; }
+.mixer .lmix { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--text3); font-size: 11px; white-space: nowrap; }
+.mixer .lmix label { flex: 1; min-width: 0; }
+.mixer .lmix .ln { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lmix.off .ln, .lane.off .lane-label .ln { text-decoration: line-through; color: var(--text3); }
+.lmix.off input { opacity: .35; }
+/* оченце / говорителче: включен слой – в цвета му, тихо; изключен – жълто (внимание) */
+button.lsw { flex: none; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; border-radius: 4px; padding: 2px; min-width: 0; color: color-mix(in srgb, var(--c) 80%, var(--text3)); font-size: 12px; line-height: 1; }
+button.lsw:hover { background: var(--panel3); color: var(--text); }
+button.lsw span { display: flex; }
+button.lsw svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+button.lsw.off { color: var(--sb); }
+button.lsw.off.spare { color: var(--text3); }
+button.lsw.words { padding: 4px 9px 4px 6px; border: 1px solid var(--line2); }
+.mixer label { display: flex; align-items: center; gap: 6px; color: var(--text3); font-size: 11px; white-space: nowrap; }
+.mixer input { flex: 1; min-width: 40px; }
+#meter { grid-column: 1 / -1; width: 100%; height: 5px; border-radius: 2px; }
+.menu-btns { display: flex; gap: 2px; flex: none; }
+.undo-group { display: flex; gap: 2px; flex: none; margin-left: -6px; }
+.undo-group button { font-size: 12px; padding: 4px 8px; }
+.undo-group button:disabled { opacity: .35; }
+.save { font-size: 11px; color: var(--text3); white-space: nowrap; text-align: right; flex: none; }
+.save.bad { color: var(--stop-hi); }
+
+/* ---------- общи панели ---------- */
+#main, #bottom { display: contents; }
+#top { grid-area: top; }
+#cuesPane { grid-area: cues; }
+#live { grid-area: live; }
+#tlWrap { grid-area: tl; }
+.pane { min-height: 0; display: flex; flex-direction: column; }
+.pane-h {
+  display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 14px; flex: none;
+  font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2);
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.state-tag {
+  display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; padding: 2px 7px;
+  border-radius: 4px; background: var(--panel3); color: var(--text2); white-space: nowrap;
+}
+.state-tag:empty { display: none; }
+.state-tag.run { background: var(--go-bg); color: var(--go-hi); }
+.state-tag.sb { background: rgba(116,105,74,.16); color: var(--text2); }
+.state-tag.stop { background: var(--panel3); color: var(--text); }
+.state-tag.pause { background: var(--pause-bg); color: var(--pause); }
+
+/* ---------- 2. стъпки ---------- */
+#cuesPane { border-right: 1px solid var(--line); background: var(--panel); }
+#cues { overflow-y: auto; flex: 1; position: relative; padding-bottom: 40px; user-select: none; }
+.scene-h {
+  position: sticky; top: 0; z-index: 3; background: var(--panel);   /* сцената остава горе, докато превърташ стъпките ѝ */
+  padding: 14px 14px 5px 30px; font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--text3);
+}
+.cue {
+  position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; align-items: start;
+  padding: 7px 10px 7px var(--gutter, 26px); border-top: 1px solid transparent; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.cue:hover { background: var(--panel2); }
+.cue .num { font: 600 13px var(--mono); color: var(--text3); text-align: right; padding-top: 1px; line-height: 1.15; }
+.cue .num b { font-weight: 600; }
+.cue .num small { display: block; font-size: 9.5px; font-weight: 500; opacity: .8; margin-top: 2px; }
+.sno { display: inline-block; font: 600 .62em var(--mono); color: var(--text2); border: 1px solid var(--line2); border-radius: 4px; padding: 1px 4px; margin-right: 6px; vertical-align: .18em; }
+.cue .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cue .meta { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cue .side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.cue .len { font: 11px var(--mono); color: var(--text3); }
+.ic { font-size: 11px; color: var(--text3); margin-right: 9px; white-space: nowrap; }
+.ic.auto { color: var(--text2); }
+.ic.auto.off { color: var(--text3); text-decoration: line-through; }
+.tag { font-size: 9.5px; font-weight: 700; letter-spacing: .07em; padding: 1px 5px; border-radius: 3px; }
+.tag.sb { color: var(--text2); background: transparent; box-shadow: inset 0 0 0 1px var(--sb-next); }
+.tag.sb.manual { box-shadow: none; outline: 1px dashed var(--sb-next); outline-offset: -1px; }
+.tag.run { color: var(--go-hi); background: var(--go-bg); }
+.tag.stop { color: var(--text); background: var(--panel4); }
+.tag.pause { color: var(--pause); background: var(--pause-bg); }
+/* в края на стъпката – иконка под времето */
+.endi {
+  display: inline-flex; align-items: center; gap: 2px; height: 17px; padding: 0 3px; margin-right: -3px;
+  border: 1px solid transparent; border-radius: 4px; background: none; color: var(--text3);
+  font: 600 10.5px var(--mono); line-height: 1; cursor: pointer;
+}
+.endi svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.endi.e-next, .endi.e-goto, .endi.e-loop { color: var(--go-hi); }
+.endi.off { color: var(--text3); opacity: .55; }
+button.endi:hover { border-color: var(--line2); background: var(--panel3); }
+body.show-mode button.endi { cursor: help; }
+body.show-mode button.endi:hover { background: none; border-color: transparent; }
+span.endi { cursor: default; margin-left: 2px; }
+.cue .side { gap: 2px; }
+.cue.past .name, .cue.past .num { color: var(--text3); }
+.cue.past .name { font-weight: 500; }
+.cue.standby { background: var(--sb-next-tint); box-shadow: inset 0 0 0 1px var(--sb-next); }
+.cue.running { background: var(--go-tint); }
+.cue.running::before, .cue.stopped::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--go); }
+.cue.stopped::before { background: var(--text3); }
+.cue.running .num { color: var(--go-hi); }
+.cue.sel { box-shadow: inset 0 0 0 2px var(--sel); }
+.cue .prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; }
+.cue .prog i { display: block; height: 100%; width: 0; background: var(--go); }
+.cue.stopped .prog i { background: var(--text3); }
+/* релси: по една за всеки слой, който продължава (докъде върви); --c = цветът на слоя, left – от cueRails */
+.rails { position: absolute; left: 0; top: 0; bottom: 0; pointer-events: none; }
+.rail { --c: #8b93a0; position: absolute; left: 6px; top: -1px; bottom: -1px; width: 8px; pointer-events: auto; }
+.rail::before { content: ''; position: absolute; left: 3px; width: 2px; background: color-mix(in srgb, var(--c) 55%, transparent); top: 0; bottom: 0; display: none; }
+.rail.thru::before { display: block; }
+.rail.start::before { display: block; top: 15px; }
+.rail.end::before { display: block; bottom: calc(100% - 15px); }
+.rail.start::after, .rail.end::after, .rail.dot::after {
+  content: ''; position: absolute; left: 0; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--c);
+}
+.rail.end::after { background: transparent; border: 2px solid var(--c); width: 4px; height: 4px; }
+.cue.dragging { opacity: .35; }
+.cue.droptarget { box-shadow: inset 0 0 0 2px var(--sel); background: var(--sel-tint); }
+body.dragging-cue, body.dragging-cue * { cursor: grabbing !important; }
+#dropLine { position: absolute; left: 6px; right: 6px; height: 3px; border-radius: 2px; background: var(--sel); pointer-events: none; z-index: 5; }
+body.edit-mode .cue { cursor: default; }
+
+/* ---------- 3. управление ---------- */
+#live { background: var(--bg); min-width: 0; }
+#transport {
+  display: grid; grid-template-columns: minmax(0, 1fr) 140px 124px 210px; gap: 12px; padding: 14px 16px;
+  border-bottom: 1px solid var(--line); background: var(--panel); flex: none;
+}
+.next-box {
+  border: 2px solid var(--sb-next); border-radius: 10px; padding: 10px 14px; min-width: 0; background: var(--sb-next-tint);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.next-box.end { border-color: var(--line2); background: transparent; }
+.next-box.manual { border-style: dashed; }
+.next-box .lbl { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: var(--sb-next); }
+.next-box.end .lbl { color: var(--text3); }
+.next-name { font-size: 21px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 2px 0 3px; }
+.next-sub { display: flex; align-items: center; gap: 10px; min-height: 20px; white-space: nowrap; overflow: hidden; }
+.next-sub .from { color: var(--sb-next); font-weight: 600; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+.next-sub .from:empty { display: none; }
+button.go, button.stop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 10px; font-weight: 800; letter-spacing: .04em; min-height: 92px;
+}
+button small { font-size: 10.5px; font-weight: 500; letter-spacing: .04em; opacity: .7; }
+button.go { background: var(--go-bg); border: 1px solid var(--go); color: #fff; font-size: 36px; }
+button.go:hover:not(:disabled) { background: #236035; }
+button.go.flash { animation: goflash .5s ease-out; }
+@keyframes goflash { from { background: #3a9a57; } to { background: var(--go-bg); } }
+button.go.locked { box-shadow: 0 0 0 3px var(--stop); }
+button.stop { background: var(--stop-bg); border: 1px solid #7a2f2b; color: var(--stop-hi); font-size: 21px; }
+button.stop:hover:not(:disabled) { background: #5a2522; }
+button.pause {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 92px;
+  border-radius: 10px; font-weight: 800; font-size: 15px; letter-spacing: .05em;
+  background: var(--panel2); border: 1px solid var(--line2); color: var(--text);
+}
+button.pause .pi svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+button.pause .pi svg.i-play, button.pause.on .pi svg.i-pause { display: none; }
+button.pause.on .pi svg.i-play { display: block; }
+button.pause.on { border-color: var(--pause); color: var(--pause); background: var(--pause-bg); }
+button.pause:hover:not(:disabled) { background: var(--panel3); }
+button.pause:disabled { opacity: .4; }
+#now { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 16px 8px; gap: 8px; }
+.now-h { display: flex; align-items: center; gap: 10px; }
+.now-h .scene { color: var(--text2); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.cue-time { font: 600 22px var(--mono); }
+.cue-time .dim { font-size: 14px; font-weight: 400; }
+#liveCue { margin: 0; font-size: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#strip { position: relative; height: 14px; border-radius: 3px; background: var(--panel2); flex: none; overflow: hidden; }
+.sbk { --c: var(--c-fade); position: absolute; top: 3px; bottom: 3px; background: color-mix(in srgb, var(--c) 70%, #20242a); border-radius: 2px; min-width: 3px; }
+.sbk.loop { top: 5px; bottom: 5px; background: color-mix(in srgb, var(--c) 40%, #20242a); }
+.sbk.voice { --c: var(--c-voice); } .sbk.line { --c: var(--c-line); } .sbk.song { --c: var(--c-song); } .sbk.pp { --c: var(--c-pp); }
+.sbk.done { opacity: .45; }
+#strip .ph { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--go); left: 0; }
+#strip .ph.stopped { background: var(--text2); }
+.notes { background: var(--panel2); border-left: 3px solid var(--text2); padding: 7px 10px; border-radius: 4px; font-size: 13px; }
+.now-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; }
+.col { min-height: 0; display: flex; flex-direction: column; }
+.col-h { font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text3); padding: 4px 0 6px; border-bottom: 1px solid var(--line); }
+.col-body { overflow-y: auto; flex: 1; }
+/* „Звучи сега“: поне един ред с фейдъра се вижда винаги; ако мястото е малко, колоната се превърта цялата */
+#soundCol { overflow-y: auto; }
+#livePlaying { flex: 1 0 auto; min-height: 64px; overflow: visible; }
+.lrow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  padding: 8px 10px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent;
+}
+.lrow.rec { border-left-color: color-mix(in srgb, var(--c, var(--c-voice)) 55%, transparent); }
+.lrow.kid { border-left-color: color-mix(in srgb, var(--c, var(--c-line)) 55%, transparent); }
+.lrow.kid .who { color: var(--c, var(--c-line)); }
+.lrow.rec .who { color: var(--c, var(--c-voice)); }
+.lrow.active { border-left-color: var(--go); background: var(--go-tint); }
+/* действие на сцената – свой цвят (слоя), курсив; „сега“ – с цвета му, не със зелено (то е за това, което звучи) */
+.lrow.act { border-left-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 4%, transparent); }
+.lrow.act .who { color: var(--c); font-weight: 600; }
+.lrow.act .txt { font-style: italic; color: color-mix(in srgb, var(--c) 30%, var(--text)); white-space: pre-line; }
+.lrow.act.now { border-left-color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
+.lrow.act.now .state { color: var(--c); }
+body.show-mode .lrow.act.now .txt { font-size: 19px; line-height: 1.35; }
+.lrow.done { opacity: .45; }
+.lhead { display: flex; gap: 10px; align-items: baseline; }
+.lrow .who { font-weight: 700; }
+.lrow.rec .who { font-weight: 600; }
+.lrow .state { font-size: 11.5px; color: var(--text2); }
+.lrow.active .state { color: var(--go-hi); }
+.lrow .txt { color: var(--text); margin-top: 2px; }
+.lrow.active .txt { font-size: 15px; }
+.btn-backup { white-space: nowrap; font-size: 12px; padding: 6px 10px; }
+.btn-backup.hot { border-color: var(--text); font-weight: 700; }
+.btn-backup.playing { background: var(--go-bg); border-color: var(--go); color: #fff; }
+.prow {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) 52px auto; grid-template-areas: 'g n t b' 'm l l l';
+  gap: 2px 8px; align-items: center; position: relative;
+  padding: 5px 2px 6px; border-bottom: 1px solid var(--line);
+}
+.prow .g { color: var(--go-hi); text-align: center; }
+.prow .g { grid-area: g; } .prow .pname { grid-area: n; } .prow .t { grid-area: t; } .prow > button { grid-area: b; } .prow > button.lsw { grid-area: m; justify-self: center; } .prow > .lvl { grid-area: l; } .prow .bar { position: absolute; left: 24px; right: 0; bottom: -1px; }
+.prow.stopping { opacity: .5; }
+.prow > .vsnd { grid-area: l; font-size: 11.5px; color: var(--text3); }
+.prow.stopping .g { color: var(--text2); }
+.prow.idle .g, .prow.idle .pname { color: var(--text3); }
+.prow.idle.done .pname { opacity: .7; }
+.prow.muted > .lvl, .lvl-b.muted { opacity: .5; }
+.lvlrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lvlrow > .lvl { flex: 1; min-width: 0; }
+.pname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow .bar { height: 2px; background: var(--panel3); border-radius: 2px; overflow: hidden; }
+.prow .bar i { display: block; height: 100%; width: 0; background: var(--c, var(--go)); }
+/* .prow: цветът (--c) идва от слоя на пускането (renderLive) */
+.prow .t { font: 11.5px var(--mono); color: var(--text2); text-align: right; }
+.log {
+  flex: none; padding: 6px 16px; font-size: 11.5px; color: var(--text3); border-top: 1px solid var(--line);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 27px;
+}
+
+/* ---------- 4. тайм-лайн ---------- */
+/* (стара обвивка #bottom – вече само display: contents) */
+#split { position: absolute; left: 0; right: 0; top: -5px; height: 9px; cursor: row-resize; z-index: 30; }
+#split:hover, body.splitting #split { background: linear-gradient(transparent 3px, var(--line2) 3px, var(--line2) 6px, transparent 6px); }
+body.splitting, body.splitting * { cursor: row-resize !important; user-select: none; }
+
+#tlWrap { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); position: relative; border-top: 1px solid var(--line2); }
+#tlBar { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-bottom: 1px solid var(--line); flex: none; }
+#tlTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.add-group { display: flex; align-items: center; gap: 4px; color: var(--text3); font-size: 11.5px; white-space: nowrap; }
+.zoom { display: flex; align-items: center; gap: 5px; color: var(--text3); font-size: 11.5px; }
+.zoom input { width: 80px; }
+#tlScroll { flex: 1; overflow: auto; min-height: 0; }
+#timeline { position: relative; min-width: 100%; display: inline-block; }
+.ruler, .lane { display: flex; }
+.lane-label {
+  position: sticky; left: 0; z-index: 4; width: var(--label-w); flex: none; background: var(--panel);
+  border-right: 1px solid var(--line); padding: 0 10px; display: flex; align-items: center; gap: 7px;
+  font-size: 11.5px; color: var(--text2);
+}
+.lane-label .g { width: 12px; text-align: center; color: var(--text); }
+.ruler { height: 22px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 8; background: var(--panel); }
+.ruler .lane-label { font-size: 10.5px; color: var(--text3); z-index: 9; }
+.ruler .track { cursor: pointer; }
+.ruler .track:hover { background: var(--go-tint, rgba(80, 200, 120, .06)); }
+#phHandle { position: absolute; top: 0; bottom: 0; width: 13px; margin-left: -6px; display: none; z-index: 2; cursor: ew-resize; }
+#phHandle::before { content: ''; position: absolute; left: 1px; top: 2px; border: 5.5px solid transparent; border-top: 9px solid var(--go); }
+#phHandle::after { content: ''; position: absolute; left: 5.5px; top: 10px; bottom: 0; width: 2px; background: var(--go); }
+#phHandle.stopped::before { border-top-color: var(--text2); } #phHandle.stopped::after { background: var(--text2); }
+#timeline.near-line .track, #timeline.near-line .track * { cursor: ew-resize; }
+#timeline.near-line #playhead { box-shadow: 0 0 0 1px var(--go); }
+body.scrubbing #phHandle::after, body.scrubbing #phHandle::before { opacity: .9; }
+#playhead.scrub { background: var(--go-hi, var(--go)); box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+body.scrubbing, body.scrubbing * { cursor: ew-resize !important; user-select: none; }
+.track { position: relative; flex: none; }
+.lane { height: var(--lane-h); border-bottom: 1px solid var(--line); }
+.lane .track { background: color-mix(in srgb, var(--c, transparent) 4%, transparent); }
+.lane .lane-label { padding-right: 4px; gap: 5px; }
+.rpl th { white-space: nowrap; }
+.rpl-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.rpl-top label { color: var(--text2); white-space: nowrap; }
+.rpl-top select { flex: 0 1 340px; min-width: 0; }
+.lane.off .track { opacity: .35; }
+.lane .lane-label { box-shadow: inset 3px 0 0 var(--c, transparent); cursor: default; }
+body.edit-mode .lane .lane-label { cursor: pointer; }
+.lane .lane-label .g { color: var(--c, var(--text)); }
+.lane .lane-label .ln { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane .lane-label .carry { color: var(--text3); font-size: 12px; line-height: 1; }
+.lane .lane-label input.lane-name { flex: 1; min-width: 0; width: 60px; font-size: 11.5px; padding: 1px 4px; }
+body.edit-mode .lane .lane-label:hover { color: var(--text); background: var(--panel2, var(--panel)); }
+.lane.sel .lane-label { color: var(--text); background: color-mix(in srgb, var(--sel) 14%, var(--panel)); box-shadow: inset 3px 0 0 var(--c, transparent), inset 0 0 0 1px var(--sel); }
+.lane.droplane .track { background: var(--sel-tint) !important; outline: 1px dashed var(--sel); outline-offset: -1px; }
+.gorow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0; }
+.gorow select { margin-left: auto; font-size: 11.5px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.swatches .sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,.45); padding: 0; min-width: 0; }
+.swatches .sw.on { outline: 2px solid var(--text); outline-offset: 1px; }
+.ctx-sw { display: flex; flex-direction: column; gap: 4px; padding: 5px 10px 6px; }
+.track.dragover { background: var(--sel-tint) !important; }
+.tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); font: 10px var(--mono); color: var(--text3); padding: 3px 0 0 4px; pointer-events: none; }
+.tick.minor { border-left-color: rgba(255,255,255,.035); }
+.blk {
+  --c: var(--c-fade);
+  position: absolute; top: 4px; bottom: 4px; border-radius: 4px;
+  background: color-mix(in srgb, var(--c) 16%, #21252b);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, #353b44); border-left: 3px solid var(--c);
+  padding: 2px 7px; overflow: hidden; font-size: 11.5px; line-height: 15px; cursor: pointer; z-index: 2;
+}
+body.edit-mode .blk { cursor: grab; }
+.blk:hover { border-color: color-mix(in srgb, var(--c) 65%, #5a626e); border-left-color: var(--c); }
+/* цветът на блока идва от слоя му (style="--c: …" в makeBlock) */
+.blk .bt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.blk .bs { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; line-height: 13px; color: var(--text3); font-family: var(--mono); }
+body.show-mode { --lane-h: 31px; }
+body.show-mode .blk { top: 3px; bottom: 3px; padding: 1px 7px; }
+body.show-mode .blk .bs { display: none; }
+.blk.loop { -webkit-mask-image: linear-gradient(90deg, #000 85%, rgba(0,0,0,.35)); }
+.blk.sel { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); z-index: 3; }
+.blk.fired { opacity: .5; }
+.blk.on { border-color: var(--go); background: color-mix(in srgb, var(--go) 20%, #21252b); opacity: 1; }
+.blk.missing { border: 1px dashed var(--stop); border-left: 3px dashed var(--stop); }
+.blk.missing .bs { color: var(--stop-hi); }
+.blk.demo { background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255,255,255,.04) 7px 14px); }
+.blk .rz { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
+.blk .rz:hover { background: rgba(255,255,255,.12); }
+#playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--go); z-index: 6; pointer-events: none; display: none; }
+/* маркер „край“ на стъпката: линия през слоевете + флагче на линийката (Редакция: влачи се) */
+#endMark { position: absolute; top: 22px; bottom: 0; width: 0; border-left: 2px solid var(--text); z-index: 3; pointer-events: none; margin-left: -1px; }
+#endMark.auto { border-left: 1px dashed var(--text2); margin-left: 0; }
+#endMark.wait { border-left-color: var(--text3); }
+#endPause { position: absolute; top: 22px; bottom: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 4px, transparent 4px 9px); }
+#endFlag { position: absolute; top: 3px; height: 16px; line-height: 16px; padding: 0 6px; border-radius: 0 4px 4px 0; z-index: 3;
+  font: 700 10.5px var(--mono); white-space: nowrap; color: var(--bg); background: var(--text); cursor: default; }
+#endFlag.auto { color: var(--text); background: var(--panel3); box-shadow: inset 0 0 0 1px var(--text3); }
+#endFlag.wait { color: var(--text3); background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2); }
+body.edit-mode #endFlag { cursor: ew-resize; }
+.blk.after-end { opacity: .38; }
+#strip .endm { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--text2); margin-left: -1px; }
+#strip .endm.manual { border-left: 2px solid var(--text); }
+#playhead.stopped { background: var(--text2); }
+.hint { flex: none; font-size: 10.5px; line-height: 14px; color: var(--text3); padding: 1px 10px; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- свойства ---------- */
+#insp { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 8px 14px 20px; min-height: 0; min-width: 0; }
+.insp-head { display: flex; align-items: center; gap: 10px; padding: 2px 0 8px; }
+.insp-head button { flex: none; white-space: nowrap; }
+.insp-head h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+.insp-head .g { color: var(--text2); }
+.sec { border-top: 1px solid var(--line); padding: 10px 0 6px; }
+.sec-h { font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text3); margin-bottom: 7px; }
+.f { margin-bottom: 8px; }
+.f label { display: block; font-size: 11.5px; color: var(--text2); margin-bottom: 3px; }
+.f.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin: 6px 0; cursor: pointer; }
+.rangeval { display: flex; align-items: center; gap: 8px; }
+.rangeval span { font: 11.5px var(--mono); color: var(--text2); width: 40px; text-align: right; }
+.rangeval.lvl input { flex: 1; min-width: 0; }
+.rangeval.lvl .lvl-v { width: 58px; white-space: nowrap; }
+.rangeval.lvl.compact { gap: 6px; } .rangeval.lvl.compact .lvl-v { width: 52px; font-size: 11px; }
+.blk .lvl-b { position: absolute; right: 9px; top: 3px; font: 10px var(--mono); color: var(--text2); background: rgba(0,0,0,.35); padding: 0 4px; border-radius: 3px; }
+.note:empty { display: none; }
+.note { font-size: 12px; color: var(--text2); background: var(--panel2); border-radius: 6px; padding: 7px 9px; margin: 6px 0; }
+.note.warn { border-left: 3px solid var(--sb); }
+.links { font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+a.link { color: #9dbbf7; text-decoration: none; border-bottom: 1px dotted #6f8fd8; }
+a.link:hover { color: #c3d5fb; }
+.irow { display: grid; grid-template-columns: 16px 44px minmax(0, 1fr); gap: 6px; align-items: center; padding: 4px 4px; border-radius: 4px; cursor: pointer; font-size: 12.5px; }
+.irow:hover { background: var(--panel2); }
+.irow .g { color: var(--text2); text-align: center; }
+.irow .t { font-family: var(--mono); font-size: 11px; }
+.irow .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ---------- контекстно меню ---------- */
+.menu {
+  position: fixed; z-index: 95; min-width: 230px; background: var(--panel2); border: 1px solid var(--line2);
+  border-radius: 8px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+}
+.menu button { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 6px 10px; border-radius: 5px; font-size: 12.5px; }
+.menu button:hover:not(:disabled) { background: var(--panel4); }
+.menu button.danger { color: var(--stop-hi); }
+.menu hr { border: 0; border-top: 1px solid var(--line2); margin: 4px 2px; }
+
+/* ---------- прозорци ---------- */
+#startOverlay { position: fixed; inset: 0; z-index: 80; background: rgba(8,9,11,.82); display: flex; align-items: center; justify-content: center; }
+.start-box { background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; padding: 28px 36px; text-align: center; width: 420px; }
+.start-box h2 { margin: 0 0 6px; }
+.start-lbl { font-size: 10.5px; letter-spacing: .12em; color: var(--text3); font-weight: 600; }
+.start-box p { color: var(--text2); }
+.start-box button.go { width: 100%; min-height: 64px; font-size: 22px; margin: 10px 0; }
+#modal { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
+#modal .box { width: 640px; max-width: 94vw; max-height: 86vh; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
+#modal .box.wide { width: 920px; }
+.mh { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
+#modalBody { padding: 4px 16px 16px; overflow-y: auto; }
+#modalBody h3 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--text2); margin: 16px 0 6px; }
+.mtable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.mtable th { text-align: left; color: var(--text3); font-weight: 600; font-size: 11px; }
+.mtable td, .mtable th { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.mtable tr:hover td { background: var(--panel2); }
+.keys td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 12.5px; }
+.keys { width: 100%; border-collapse: collapse; table-layout: fixed; }   /* всички таблици в Помощ – еднакво широки, колоните една под друга */
+.keys td:first-child { width: 165px; }
+.drop { border: 2px dashed var(--line2); border-radius: 10px; padding: 18px; text-align: center; margin: 10px 0; color: var(--text2); }
+.drop.over { border-color: var(--sel); background: var(--sel-tint); }
+/* ---------- обиколка (ui-tour.js) ---------- */
+#tour { position: fixed; inset: 0; z-index: 95; }
+#tour.dim { background: rgba(5,7,10,.62); }
+.tour-spot { position: fixed; border-radius: 9px; box-shadow: 0 0 0 200vmax rgba(5,7,10,.62), 0 0 0 2px rgba(255,255,255,.85) inset; pointer-events: none; transition: all .18s ease; }
+.tour-spot.none { display: none; }
+.tour-card { position: fixed; width: 340px; max-width: calc(100vw - 20px); background: var(--panel2); border: 1px solid var(--line2);
+  border-radius: 12px; padding: 12px 14px 12px; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+.tour-top { display: flex; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
+.tour-top .tour-n { margin-left: auto; font-family: var(--mono); letter-spacing: 0; }
+.tour-card h3 { margin: 6px 0 4px; font-size: 16px; }
+.tour-card p { margin: 0 0 8px; color: var(--text); font-size: 13.5px; line-height: 1.45; }
+.tour-keys { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.tour-dots { display: flex; gap: 4px; margin: 4px 0 10px; }
+.tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--panel4); }
+.tour-dots i.on { background: var(--text); }
+.tour-foot { display: flex; align-items: center; gap: 8px; }
+#btnTour.new::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sb); margin-left: 6px; vertical-align: 1px; }
+#btnStartTour { margin-top: 2px; }
+
+#toasts { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 440px; }
+.toast { background: var(--stop-bg); border: 1px solid var(--stop); color: #fff; padding: 9px 13px; border-radius: 8px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.toast.ok { background: var(--panel3); border-color: var(--line2); }
+
+/* ---------- проекти ---------- */
+.proj-list { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; max-height: 52vh; overflow-y: auto; }
+.proj { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
+.proj.cur { border-color: var(--line2); border-left: 3px solid var(--go); }
+.proj-main { flex: 1; min-width: 0; }
+.proj-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.proj-name .tag { font-size: 10px; letter-spacing: .08em; color: var(--go); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; }
+.proj-info { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.proj-btns { display: flex; gap: 5px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.projects code { font: 11.5px var(--mono); color: var(--text); }
+
+/* ---------- странични ленти: влачи се ширината, стрелката свива / отваря ---------- */
+.vsplit { position: fixed; top: 48px; bottom: 0; width: 8px; cursor: col-resize; z-index: 31; }
+#splitL { left: calc(var(--listW) - 2px); } #splitR { right: calc(var(--inspW) - 6px); }
+.vsplit:hover, .vsplit.on { background: linear-gradient(90deg, transparent 2px, var(--line2) 2px, var(--line2) 5px, transparent 5px); }
+.vfold { position: absolute; top: 22px; width: 13px; height: 46px; padding: 0; font-size: 15px; line-height: 1; color: var(--text2); background: var(--panel2); border-color: var(--line2); cursor: pointer; }
+#splitL .vfold { left: 2px; border-left: 0; border-radius: 0 6px 6px 0; } #splitR .vfold { right: 6px; border-right: 0; border-radius: 6px 0 0 6px; }
+body.fold-L #cuesPane, body.fold-R #side { display: none; }
+body.fold-L #splitL, body.fold-R #splitR { cursor: default; background: none; }
+body.fold-L #splitL .vfold, body.fold-R #splitR .vfold { color: var(--text); background: var(--panel4); }
+body.side-drag { cursor: col-resize; user-select: none; }
+
+/* ---------- по-малки екрани ---------- */
+@media (max-width: 1500px) {
+  :root { --listW: 300px; --inspW: 330px; }
+  body.edit-mode #transport { grid-template-columns: minmax(0, 1fr) 96px 88px 150px; gap: 8px; }
+  body.edit-mode button.stop { font-size: 17px; }
+  body.edit-mode button.pause { font-size: 13px; }
+  body.edit-mode .next-name { font-size: 18px; }
+  #transport { grid-template-columns: minmax(0, 1fr) 120px 112px 180px; }
+  .title-btn { max-width: 170px; }
+  #top { gap: 10px; }
+  .save:not(.bad) { display: none; }        /* „записано“ се вижда при широк екран; грешката – винаги */
+  .menu-btns button { padding-left: 8px; padding-right: 8px; }
+}
+/* нисък прозорец: по-ниски бутони, за да остане място за „Звучи сега“ */
+@media (max-height: 860px) {
+  #transport { padding: 10px 16px; gap: 10px; }
+  button.go, button.stop, button.pause { min-height: 72px; }
+  button.go { font-size: 32px; }
+  .next-name { font-size: 19px; }
+  #now { padding-top: 8px; gap: 6px; }
+  #liveCue { font-size: 21px; }
+}
+@media (max-width: 1250px) {
+  .add-group button { padding: 2px 5px; }
+  .chip { max-width: 210px; }
+  .save { display: none; }
+}
+
+/* ---------- приглушени цветове по вид (знаците навсякъде) ---------- */
+.ic b { font-weight: 600; }
+.add-group b { font-weight: 600; }
+.prow.stopping .g { color: var(--text3); }
+#cueLen.waiting { color: var(--sb); font-family: inherit; font-size: 13px; letter-spacing: .02em; }
+
+/* ---------- Шоу: голямата реплика, „GO, когато чуеш“, „Задръж“, бележка, скрит тайм-лайн, фокус ---------- */
+body.show-mode .lrow.active .txt { font-size: 26px; line-height: 1.3; font-weight: 500; }
+body.show-mode .lrow.active .who { font-size: 18px; }
+body.show-mode .lrow.kid:not(.active):not(.done) .txt { font-size: 15px; }
+.gocue { margin-top: 8px; color: var(--sb); font-size: 14px; }
+.gocue b { font-weight: 700; }
+body.show-mode .gocue { font-size: 17px; }
+.lrow.has-again { display: flex; align-items: center; gap: 8px; }
+.lrow .again { flex: none; opacity: 1; }
+.lrow.done:has(.again) { opacity: .75; }
+#btnHold { white-space: nowrap; }
+#btnHold.on { background: var(--pause-bg); color: var(--pause); border-color: var(--pause); }
+#cueLen.auto { color: var(--sb); font-family: inherit; font-size: 13px; }
+body.show-mode #cueLen.auto { font-size: 16px; font-weight: 700; }
+#liveNotes .more { margin-left: 4px; padding: 0 6px; }
+body.tl-fold #split, body.tl-fold #tlScroll, body.tl-fold #tlHint, body.tl-fold #tlBar .zoom { display: none; }   /* скрит тайм-лайн – и мащабът не трябва */
+#btnTlFold.on { color: var(--text); }
+#transport { position: relative; }
+#focusWarn { display: none; position: absolute; inset: 6px 6px auto auto; z-index: 5; max-width: 60%;
+  background: var(--stop, #c0392b); color: #fff; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+body.show-mode.nofocus #focusWarn { display: block; }
+body.pfocus #focusWarn { background: var(--panel3); color: var(--text2); font-weight: 600; box-shadow: none; border: 1px solid var(--line2); }   /* клавишите са в суфльора – работят */
+/* тревога в СЕГА: след първото GO изчезна звукът или стената (преди началото го казва проверката) */
+#alarm { background: var(--stop, #c0392b); color: #fff; font-weight: 700; font-size: 14px; padding: 7px 12px; border-radius: 6px; margin: 0 0 10px; }
+#alarm.hidden { display: none; }
+.start-box .resume { display: block; width: 100%; margin: 8px 0 0; padding: 10px; background: var(--panel3); border: 1px solid var(--sb); color: var(--text); border-radius: 8px; font-weight: 600; }
+
+/* ---------- Шоу: екранът за представлението (по-едро; след @media max-height, за да важи и там) ---------- */
+.next-note { display: none; font-size: 13px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.next-note:empty { display: none !important; }
+body.show-mode .next-note { display: block; }
+body.show-mode #transport { grid-template-columns: minmax(0, 1fr) 124px 112px 230px; }
+body.show-mode button.go, body.show-mode button.stop, body.show-mode button.pause { min-height: 100px; }
+body.show-mode button.go { font-size: 44px; }
+body.show-mode .next-name { font-size: 22px; }
+body.show-mode #liveCue { font-size: 30px; }
+body.show-mode .cue-time { font-size: 28px; }
+body.show-mode #liveNotes { font-size: 16px; line-height: 1.4; padding: 9px 14px; border-left-color: var(--text); }
+body.show-mode .lane.empty { display: none; }
+body.show-mode .cue:not(.running):not(.standby) .meta { display: none; }
+body.edit-mode button.go, body.edit-mode button.stop, body.edit-mode button.pause { min-height: 72px; }
+body.edit-mode button.go { font-size: 30px; }
+button.go.ready:not(:disabled) { box-shadow: 0 0 0 3px var(--go-hi); }
+@media (max-height: 860px) {
+  body.show-mode button.go, body.show-mode button.stop, body.show-mode button.pause { min-height: 84px; }
+  body.show-mode button.go { font-size: 38px; }
+  body.show-mode #liveCue { font-size: 25px; }
+  body.edit-mode button.go, body.edit-mode button.stop, body.edit-mode button.pause { min-height: 62px; }
+}
+/* „Преди началото“ */
+#preflight { display: flex; flex-direction: column; gap: 4px; }
+.pf-row { display: grid; grid-template-columns: 12px 92px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--panel); font-size: 13.5px; }
+.pf-row .led { width: 9px; height: 9px; border-radius: 50%; background: var(--text3); }
+.pf-row.ok .led { background: var(--go); }
+.pf-row.warn .led { background: var(--sb); }
+.pf-row.bad .led { background: var(--stop); }
+.pf-row.bad { background: var(--stop-bg); }
+.pf-row b { font-weight: 600; color: var(--text2); }
+.pf-row .pf-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-row.info .pf-txt { color: var(--text2); }
+.pf-sum { margin-top: 6px; font-weight: 700; font-size: 14px; }
+.pf-sum.ok { color: var(--go-hi); }
+.pf-sum.warn { color: var(--sb); }
+
+/* ---------- Свойства: един модел (етикет вляво, поле вдясно; „Още“; закрепени заглавие и бутони) ---------- */
+#insp .f { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; column-gap: 10px; margin: 0 0 7px; }
+#insp .f > label { margin: 0; font-size: 12px; color: var(--text2); line-height: 1.25; }
+#insp .f > label[title] { text-decoration: underline dotted var(--line2); text-underline-offset: 3px; cursor: help; }
+#insp .f.stack { display: block; } #insp .f.stack > label { margin-bottom: 4px; display: inline-block; }
+#insp .f.row { display: grid; grid-template-columns: 1fr 1fr; }
+#insp .num-u { display: flex; align-items: center; gap: 6px; } #insp .num-u input { width: 84px; } #insp .num-u span { color: var(--text3); font-size: 12px; }
+.hint-line { font-size: 11.5px; color: var(--text3); margin: -2px 0 8px; line-height: 1.35; }
+#insp .f + .hint-line, #insp .chk + .hint-line { margin-left: 102px; }
+#insp .chk + .hint-line, #insp .vidrow .hint-line { margin-left: 24px; }
+#insp .vidrow { margin-top: 8px; }
+#insp .vidrow .f-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#insp .vidrow .chk { margin: 0; }
+#insp .vidrow input[type="number"] { width: 72px; flex: none; }
+.hint-line.flat { margin: 0; }
+#insp details.more { border-top: 1px solid var(--line); padding: 8px 0 2px; }
+#insp details.more > summary { font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text3); cursor: pointer; list-style: none; margin-bottom: 7px; }
+#insp details.more > summary::-webkit-details-marker { display: none; }
+#insp details.more > summary::before { content: '▸ '; } #insp details.more[open] > summary::before { content: '▾ '; }
+#insp .insp-head { position: sticky; top: -8px; z-index: 2; background: var(--panel); padding-top: 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; align-items: flex-start; }
+#insp .insp-t { min-width: 0; }
+#insp .insp-sub { font-size: 11.5px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#insp .insp-head + .sec { border-top: 0; }
+#insp > .btns:last-child { position: sticky; bottom: -20px; background: var(--panel); padding: 8px 0 14px; border-top: 1px solid var(--line); margin-top: 8px; }
+
+#insp .f.stack + .hint-line { margin-left: 0; }
+#tlTitle { min-width: 120px; }
+/* лентата на тайм-лайна се събира в колоната си при всяка ширина (не влиза под Свойства) */
+#tlWrap { container-type: inline-size; }
+#tlBar > * { flex-shrink: 0; }
+#tlBar > #tlTitle { flex: 0 1 auto; min-width: 48px; }
+#tlBar > .spacer { flex: 1 1 0; }
+@container (max-width: 860px) {
+  #tlBar { gap: 6px; }
+  #tlBar .zoom { font-size: 0; gap: 0; }
+  #tlBar .zoom input { width: 60px; }
+  #tlBar .add-group button { padding-left: 6px; padding-right: 6px; }
+}
+@container (max-width: 640px) {
+  #tlBar .add-group .t { display: none; }        /* само знакът; името е в подсказката */
+  #tlBar .add-group button { min-width: 26px; }
+}
+#modalBody .settings .f > label[title], .help kbd { cursor: help; }
+/* Настройки: „Програма“ (всички проекти) и „Проект“ – две ясно отделени части */
+#modalBody .settings .f > label[title] { text-decoration: underline dotted var(--line2); text-underline-offset: 3px; }
+/* Настройки на табове: Проект · Програма · Версии; етикет вляво (--set-lw), поле вдясно, бутоните и сивите редове – под полето */
+#modalBody .settings { --set-lw: 150px; }
+.set-tabs { display: flex; gap: 2px; margin: 0 -16px 2px; padding: 4px 12px 0; border-bottom: 1px solid var(--line); position: sticky; top: -4px; background: var(--panel); z-index: 2; }
+.set-tabs button { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px 7px; text-align: left; color: var(--text2); cursor: pointer; min-width: 0; }
+.set-tabs button b { display: block; font-size: 13.5px; font-weight: 600; }
+.set-tabs button span { display: block; font-size: 11px; color: var(--text3); max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+.set-tabs button:hover { color: var(--text); background: rgba(255,255,255,.03); }
+.set-tabs button.on { color: var(--text); border-bottom-color: var(--text2); }
+#modal .box:has(.set-tabs) { height: min(610px, 86vh); }   /* табовете не подскачат при смяна */
+.set-panel > .btns { margin: 8px 0 8px; }
+.set-note { margin: 10px 0 6px; font-size: 12.5px; color: var(--text2); }
+.set-panel > .sec:first-of-type { border-top: 0; padding-top: 4px; }
+#modalBody .settings .f { display: grid; grid-template-columns: var(--set-lw) minmax(0, 1fr); align-items: center; column-gap: 12px; margin: 0 0 8px; }
+#modalBody .settings .f > label { margin: 0; font-size: 12.5px; color: var(--text2); line-height: 1.25; }
+#modalBody .settings .f .chk { margin: 0; }
+#modalBody .settings .f-after { margin-left: calc(var(--set-lw) + 12px); }
+#modalBody .settings .btns.f-after { margin-top: 0; margin-bottom: 8px; }
+#modalBody .settings .hint-line.f-after { margin-top: -2px; }
+#modalBody .settings .f-row { display: flex; gap: 6px; align-items: center; }
+#modalBody .settings .f-row select { flex: 1; min-width: 0; }
+#modalBody .settings input[data-k="port"], #modalBody .settings .num-u input { width: 110px; }
+#modalBody .settings .num-u { display: inline-flex; align-items: center; gap: 6px; color: var(--text2); font-size: 12.5px; }
+#modalBody .settings .rangeval { max-width: 360px; }
+#modalBody .settings .rangeval input { flex: 1; min-width: 0; }
+#modalBody .settings .pp-prompt > .dim, #modalBody .settings .pp-prompt > .hint-line { margin-left: calc(var(--set-lw) + 12px); }
+.help-layers { margin-top: 10px; font-size: 12.5px; }
+
+/* ---------- 20.12: горе вляво е СЕГА (стъпката, която върви); СЛЕДВА е тих ред под горната лента ---------- */
+.now-box { border: 1px solid var(--line2); border-radius: 10px; padding: 8px 14px; min-width: 0; background: var(--panel2);
+  display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.now-box.run { border-color: var(--go); background: var(--go-tint); box-shadow: inset 0 0 0 1px var(--go); }
+.now-box.pause { border-color: var(--pause); background: var(--pause-bg); }
+.now-box .now-h { min-width: 0; }
+.now-box .now-h .scene { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-box #strip { margin-top: 2px; }
+.now-box.pause #strip { cursor: pointer; }
+body .now-box #liveCue { font-size: 22px; }
+body.show-mode .now-box #liveCue { font-size: 27px; }
+body.show-mode .now-box .cue-time { font-size: 24px; }
+body.edit-mode .now-box #liveCue { font-size: 19px; }
+body.edit-mode .now-box .cue-time { font-size: 18px; }
+#now > .next-box { display: flex; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; min-width: 0; flex: none;
+  padding: 2px 0 2px 10px; margin: 0; border: 0; border-left: 3px solid var(--sb-next); border-radius: 0; background: none; white-space: nowrap; overflow: hidden; }
+#now > .next-box.end { border-left-color: var(--line2); }
+#now > .next-box.manual { border-left-style: dashed; }
+#now > .next-box .lbl { flex: none; color: var(--sb-next); }
+body #now > .next-box .next-name { font-size: 15px; font-weight: 600; color: var(--text2); margin: 0; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#now > .next-box .next-sub { display: inline-flex; flex: 0 1 auto; min-height: 0; min-width: 0; }
+body.show-mode #now > .next-box .next-note { display: inline; flex: 1 1 0; min-width: 0; margin: 0; font-size: 12.5px; color: var(--text3); }
+
+/* ---------- 20.12: действията се пишат и местят направо в СЕГА (Редакция) ---------- */
+.lrow.act textarea.act-edit { display: block; width: 100%; box-sizing: border-box; resize: none; overflow: hidden; margin-top: 3px; padding: 4px 7px;
+  font: inherit; font-style: italic; line-height: 1.35; color: color-mix(in srgb, var(--c) 30%, var(--text));
+  background: color-mix(in srgb, var(--c) 6%, transparent); border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); border-radius: 5px; }
+.lrow.act textarea.act-edit:focus { outline: none; border-style: solid; border-color: var(--c); background: var(--panel2); }
+.lrow.act textarea.act-edit::placeholder { color: var(--text3); }
+.lrow .act-btns { display: flex; gap: 3px; align-self: start; }
+.lrow .act-btns button { padding: 1px 7px; min-width: 24px; }
+.lrow .add-act { margin-left: auto; flex: none; padding: 0 6px; color: var(--c-act); border-color: color-mix(in srgb, var(--c-act) 40%, transparent); opacity: .35; }
+.lrow:hover .add-act, .lrow .add-act:focus-visible { opacity: 1; }
+.add-act-end { display: block; margin: 8px 0 4px 2px; color: var(--c-act); border-color: color-mix(in srgb, var(--c-act) 45%, transparent); }
+/* СЕГА горе на тесен екран: часовникът и състоянието – на един ред; първо се свива името на сцената */
+.now-box .now-h .scene { flex: 0 1000 auto; }
+.now-box .cue-time { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+body.show-mode .now-box #cueLen.auto, body.show-mode .now-box #cueLen.waiting { font-size: 13.5px; }
+@media (max-width: 1500px) { body.show-mode #transport { grid-template-columns: minmax(0, 1fr) 112px 104px 190px; } }
+@media (max-width: 1500px) { .now-box .now-h .scene { display: none; } }   /* сцената се вижда в списъка вляво */
+
+/* ---------- Екрани (ui-screens.js): какво има сега на стената и на сцената – само показва ---------- */
+.screens { flex: none; padding: 4px 14px 0; }
+.scr-h { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+.scr-h .col-h { flex: 1; border: 0; }
+.scr-h button { padding: 1px 8px; font-size: 11px; }
+/* Мястото и размерът на всеки екран ги смята scrFit (ui-screens.js) – най-едрите картинки, които се събират без празно */
+.scr-list { position: relative; margin: 8px 0 2px; }
+.scr { position: absolute; margin: 0; cursor: grab; user-select: none; }
+.scr.drag { opacity: .4; }
+.scr.drop-l .pic { box-shadow: inset 5px 0 0 var(--sel); }
+.scr.drop-r .pic { box-shadow: inset -5px 0 0 var(--sel); }
+.scr .pic { position: relative; background: #000 center / cover no-repeat; border: 1px solid var(--line2); border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; container-type: size; }
+.scr .pic span { padding: 2px 5px; font-size: clamp(8.5px, var(--fs, 14cqh), 20px); line-height: 1.2; text-align: center; color: #fff; text-shadow: 0 1px 3px #000; white-space: pre-line; overflow: hidden; max-height: 100%; }
+.scr .pic span.none { color: var(--text3); }
+.scr .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--go); }
+.scr figcaption { display: flex; gap: 8px; height: 20px; padding-top: 3px; line-height: 16px; font-size: 11.5px; color: var(--text3); white-space: nowrap; }
+.scr figcaption b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text2); }
+.scr figcaption i { flex: 1 1 0; min-width: 0; font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+/* Дясната лента: „Екрани“ в ъгъла, под тях – „Свойства“ или „Звучи сега“ */
+#side { grid-area: insp; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-left: 1px solid var(--line); background: var(--panel); }
+#side > #insp { flex: 1; border-left: 0; }
+#side > #soundCol { flex: 1; padding: 6px 14px 8px; }
+#splitS { position: relative; flex: none; height: 9px; cursor: row-resize; border-top: 1px solid var(--line2); }
+#splitS:hover, body.splitting #splitS { border-top-color: var(--sel); }
+#splitS i { position: absolute; left: 6px; top: -9px; width: 16px; height: 16px; cursor: nesw-resize; border: solid var(--line2); border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+#splitS i:hover, body.corner-drag #splitS i { border-color: var(--sel); }
+body.corner-drag, body.corner-drag * { cursor: nesw-resize !important; user-select: none; }
+#screens.shut + #splitS { display: none; }
+.now-cols:not(:has(#soundCol)) { grid-template-columns: minmax(0, 1fr); }
+/* Шоу: средата се стеснява, когато екраните са широки – първо по-тесни бутони, после СЕГА на свой ред, а СТОП · ПАУЗА · GO под него */
+#live { container: live / inline-size; }
+@container live (max-width: 960px) {
+  body.show-mode #transport { grid-template-columns: minmax(0, 1fr) 100px 92px 170px; gap: 8px; }
+  body.show-mode button.stop { font-size: 18px; }
+}
+@container live (max-width: 800px) {
+  body.show-mode #transport { grid-template-columns: 1fr 1fr 1.8fr; }
+  body.show-mode #transport .now-box { grid-column: 1 / -1; }
+  body.show-mode button.go, body.show-mode button.stop, body.show-mode button.pause { min-height: 66px; }
+}
+/* Избор на файл: списъкът на проекта и „От компютъра…“ */
+.filepick { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
+.filepick select { width: 100%; }

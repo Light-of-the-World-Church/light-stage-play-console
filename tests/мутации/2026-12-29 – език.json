@@ -1,0 +1,86 @@
+[
+ {
+  "file": "app/js/lang.js",
+  "old": "LANGS[address] ? address : LANGS[server] ? server : 'bg'",
+  "new": "LANGS[server] ? server : 'bg'",
+  "why": "адресът ?lang= не надделява"
+ },
+ {
+  "file": "app/js/lang.js",
+  "old": "LANGS[server] ? server : 'bg';",
+  "new": "LANGS[server] ? server : 'en';",
+  "why": "стар сървър без езици → пак български"
+ },
+ {
+  "file": "app/js/lang.js",
+  "old": "(LANG !== 'bg' && FOLDER_WORDS[f]) || f",
+  "new": "FOLDER_WORDS[f] || f",
+  "why": "на български папките стават английски"
+ },
+ {
+  "file": "app/js/lang.js",
+  "old": "if (has(e.title)) e.title = tx(e.title, 'page');",
+  "new": "{}",
+  "why": "подсказките в страницата остават английски"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "  if (live.state === 'running' || playing.size) return toast(tx('Something is playing – the language",
+  "new": "  if (0) return toast(tx('Something is playing – the language",
+  "why": "смяната презарежда, докато свири"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "  prefs.lang = code;\n  await savePrefs(true);",
+  "new": "  prefs.lang = code;",
+  "why": "изборът не се записва"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "h('td', null, pathName(m.path))",
+  "new": "h('td', null, m.path)",
+  "why": "„Файлове“ показва българските папки"
+ },
+ {
+  "file": "app/prompter.html",
+  "old": "b.textContent = tx('Next – ')",
+  "new": "b.textContent = 'Next – '",
+  "why": "суфльорът подминава превода"
+ },
+ {
+  "file": "app/lang/bg.js",
+  "old": "\"PAUSE\": \"ПАУЗА\",\n",
+  "new": "",
+  "why": "текст без превод"
+ },
+ {
+  "file": "server.py",
+  "old": "return dict(src, lang=\"bg\") if",
+  "new": "return dict(src, lang=\"en\") if",
+  "why": "този Мак сам минава на английски"
+ },
+ {
+  "file": "server.py",
+  "old": "        src = dict(src, lang=read_prefs()[\"lang\"])       # прозорец",
+  "new": "        pass       # прозорец",
+  "why": "стар прозорец сменя езика"
+ },
+ {
+  "file": "server.py",
+  "old": "    if src.get(\"lang\") in LANGS:\n        out[\"lang\"] = src[\"lang\"]\n",
+  "new": "",
+  "why": "изборът на език се губи"
+ },
+ {
+  "file": "server.py",
+  "old": "in LANGS else read_prefs()[\"lang\"])).encode()",
+  "new": "in LANGS else \"en\")).encode()",
+  "why": "страницата не пита настройката"
+ },
+ {
+  "file": "tools/shot_hold.py",
+  "old": "READY.setdefault(path.partition(\"?\")[2], threading.Event())",
+  "new": "READY.setdefault(\"\", threading.Event())",
+  "why": "снимка тръгва по чуждо „готово“"
+ }
+]

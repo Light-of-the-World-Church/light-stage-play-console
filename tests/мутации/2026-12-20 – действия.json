@@ -1,0 +1,116 @@
+[
+ {
+  "file": "app/js/core.js",
+  "old": "types: ['action'], color: '#d0825f' }",
+  "new": "types: ['action'] }",
+  "why": "слоят „Действия“ – свой цвят"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "if (type === 'action') { delete it.start; Object.assign",
+  "new": "if (type === 'action') { Object.assign",
+  "why": "новото действие е без време"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "for (const r of rows) out.push(r, ...acts.filter(a => at(a) === r.id));",
+  "new": "for (const r of rows) out.push(r); out.push(...acts.filter(a => at(a) !== ''));",
+  "why": "действието стои точно след своя ред"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "if (x.type === 'action') { x.after = after; acts.push(x); } else after = x.id;",
+  "new": "if (x.type === 'action') { x.after = after; acts.push(x); }",
+  "why": "↑ ↓ – действието минава покрай ред"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "const p = rows.filter(r => r.start < a.start); a.after = p.length ? p[p.length - 1].id : '';",
+  "new": "a.after = '';",
+  "why": "старо действие по време – след реда преди него"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "for (const a of acts) { delete a.start; delete a.dur; }",
+  "new": "",
+  "why": "старо действие губи времето"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "cue.items.some(i => i.type !== 'action' && !live.fired.has(i.id))",
+  "new": "cue.items.some(i => !live.fired.has(i.id))",
+  "why": "действието не задържа края на стъпката"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "const sc = (ed && st !== 'running' && st !== 'fading' && curCue()) || cue;",
+  "new": "const sc = cue;",
+  "why": "Редакция без пусната стъпка – в СЕГА е избраната"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "  if (typing) return;                                    // пише се действие",
+  "new": "  // пише се действие",
+  "why": "докато пишеш действие, списъкът не се прерисува"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "const rowOver = r => isLive && live.fired.has(r.id) && !(r.type === 'audio' && sounding(r.id));",
+  "new": "const rowOver = r => isLive && live.fired.has(r.id);",
+  "why": "след запис – „сега“ чак когато свърши"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "const done = reached && !!next && live.fired.has(next.id);",
+  "new": "const done = false;",
+  "why": "„станало“ при следващия ред"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "if (ed || (x.text || '').trim()) lb.append(actRow(x, k));",
+  "new": "lb.append(actRow(x, k));",
+  "why": "празно действие не се вижда в Шоу"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "if (k < 0 || atEnd) c.items.push(a); else c.items.splice(k, 0, a);",
+  "new": "c.items.push(a);",
+  "why": "„+ ◇“ – новото идва точно под реда"
+ },
+ {
+  "file": "app/js/ui-list.js",
+  "old": "const FOLLOW_AT = 0.67, FOLLOW_TO = 0.35;",
+  "new": "const FOLLOW_AT = 1, FOLLOW_TO = 0.35;",
+  "why": "списъкът се превърта, преди текущата да стигне дъното"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "    if (L.kind === 'action') continue;                  // действията са в СЕГА",
+  "new": "    // действията са в СЕГА",
+  "why": "„Действия“ няма ред в тайм-лайна"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "for (const a of cue.items) if (a.type === 'action' && a.after === it.id) a.after = prev;",
+  "new": "",
+  "why": "изтрит ред – действието остава на мястото"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "c.items.forEach(i => { if (i.type === 'action' && i.after) i.after = ids[i.after] || ''; });",
+  "new": "",
+  "why": "копие на стъпка – действията сочат своите редове"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "const blocks = cue.items.filter(i => i.type !== 'action');",
+  "new": "const blocks = cue.items;",
+  "why": "действието не е в „Блокове“"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "it.type === 'action' ? null : ",
+  "new": "",
+  "why": "действието няма „▶ Пробвай“"
+ }
+]

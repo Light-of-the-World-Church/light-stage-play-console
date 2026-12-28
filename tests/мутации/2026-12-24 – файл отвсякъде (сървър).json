@@ -1,0 +1,26 @@
+[
+ {
+  "file": "server.py",
+  "old": "while os.path.exists(dest):",
+  "new": "while False:",
+  "why": "презаписва друг файл със същото име"
+ },
+ {
+  "file": "server.py",
+  "old": "and filecmp.cmp(tmp, full, shallow=False)",
+  "new": "",
+  "why": "бърка различни файлове с еднаква големина"
+ },
+ {
+  "file": "server.py",
+  "old": "                        return full, \"same\"\n",
+  "new": "                        pass\n",
+  "why": "удвоява същия файл"
+ },
+ {
+  "file": "server.py",
+  "old": "            if self.receive_to(tmp):\n",
+  "new": "            if self.receive_to(tmp) < 0:\n",
+  "why": "половин файл остава в проекта"
+ }
+]

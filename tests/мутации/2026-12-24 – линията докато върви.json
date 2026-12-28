@@ -1,0 +1,86 @@
+[
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (hit === 'line') hold(e);",
+  "new": "",
+  "why": "хваната, но бяга от мишката до първото местене"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (ok && s.moved) seekTo",
+  "new": "if (ok && s.t != null) seekTo",
+  "why": "само клик върху линията – скок"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "if (!s.moved && Math.abs(ev.clientX - x0) < 3) return;",
+  "new": "",
+  "why": "трепване на ръката при клик – скок"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "return lineRuns() && nearLine(e, 6) ? 'line' : null;",
+  "new": "return null;",
+  "why": "през слоевете не се хваща – вместо това мести блока"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "return lineRuns() && nearLine(e, 6) ? 'line' : null;",
+  "new": "return nearLine(e, 6) ? 'line' : null;",
+  "why": "на пауза линията пречи на блока"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(lineRuns() ? Math.min(28, pps * 0.25) : 0)",
+  "new": "0",
+  "why": "без запас за бягащата линия"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(lineRuns() ? Math.min(28, pps * 0.25) : 0)",
+  "new": "Math.min(28, pps * 0.25)",
+  "why": "запас и когато стои"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "editing() ? 'ruler' : null",
+  "new": "'ruler'",
+  "why": "в Шоу празното място на линийката скача"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "nearLine(e, 12) ? 'line' : editing()",
+  "new": "nearLine(e, 12) && editing() ? 'line' : editing()",
+  "why": "в Шоу линията не се хваща"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(editing() && el.closest('#endFlag'))",
+  "new": "false",
+  "why": "„край“ не се хваща – мести линията"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "else if (ok && blk && editing()) pickBlock(blk.dataset.id);",
+  "new": "",
+  "why": "клик на блока под линията не го избира"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "(e.type === 'dblclick' && e.target.id === 'phHandle')",
+  "new": "e.target.id === 'phHandle'",
+  "why": "клик до линията на пауза не мести"
+ },
+ {
+  "file": "app/js/ui-timeline.js",
+  "old": "const hit = e.button === 0 && curCue()",
+  "new": "const hit = curCue()",
+  "why": "десен бутон влачи"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "addEventListener('pointerdown', onTlDown, true)",
+  "new": "addEventListener('pointerdown', onTlDown)",
+  "why": "блокът хваща преди линията"
+ }
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "file": "app/js/state.js",
+  "old": "  for (const k of PREFS_KEYS) delete st[k];",
+  "new": "",
+  "why": "старите ключове се махат от проекта"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "    if (typeof st.sinkName === 'string') prefs.sinkName = st.sinkName;",
+  "new": "",
+  "why": "стар сървър – изходът се взема от проекта"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "    if (now) return save();\n    scheduleSave(); return Promise.resolve();",
+  "new": "    return Promise.resolve();",
+  "why": "стар сървър – записва се в проекта"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "    g.sinkName = outSel.value; savePrefs();",
+  "new": "    g.sinkName = outSel.value;",
+  "why": "изходът се записва в програмата"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "    obj[key] = v; savePrefs(); renderTop();",
+  "new": "    obj[key] = v; renderTop();",
+  "why": "адресът се записва в програмата"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "    const v = isNum ? parseInt(el.value, 10) : el.value.trim();",
+  "new": "    const v = isNum ? parseInt(el.value, 10) : el.value;",
+  "why": "адресът – без интервали"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "  $('#lvMaster').addEventListener('change', () => savePrefs());",
+  "new": "  $('#lvMaster').addEventListener('change', () => scheduleSave());",
+  "why": "Общо – в програмата"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": ": program ",
+  "new": ": [] ",
+  "why": "„Програма“ – свой таб с изхода и адреса"
+ },
+ {
+  "file": "server.py",
+  "old": "                base = read_json(os.path.join(d, SHOW_FILE)).get(\"settings\") or {}",
+  "new": "                base = {}",
+  "why": "пренасяне от проекта"
+ },
+ {
+  "file": "server.py",
+  "old": "            read_prefs()                                   # пренасяне от проекта",
+  "new": "            pass                                           # пренасяне от проекта",
+  "why": "пренасяне преди първия запис"
+ },
+ {
+  "file": "server.py",
+  "old": "        out[\"master\"] = max(0, min(MASTER_MAX, m))",
+  "new": "        out[\"master\"] = m",
+  "why": "Общо – до 1,5"
+ },
+ {
+  "file": "server.py",
+  "old": "    s = {}\n    if base:\n        layers = base.get(\"layers\")",
+  "new": "    s = dict((base or {}).get(\"settings\") or {})\n    if base:\n        layers = base.get(\"layers\")",
+  "why": "новият проект не копира настройките"
+ }
+]

@@ -1,0 +1,26 @@
+[
+ {
+  "file": "app/js/ui-list.js",
+  "old": "lastCueClick.id === id && now",
+  "new": "now",
+  "why": "двоен клик – само върху същата стъпка"
+ },
+ {
+  "file": "app/js/ui-list.js",
+  "old": " && now - lastCueClick.t < DBL_MS",
+  "new": "",
+  "why": "двоен клик – само ако е бърз"
+ },
+ {
+  "file": "app/js/ui-list.js",
+  "old": "selectCue(i, dbl ? { standby: true } : {});",
+  "new": "selectCue(i);",
+  "why": "двоен клик прави СЛЕДВА"
+ },
+ {
+  "file": "app/js/ui-list.js",
+  "old": "selectCue(i, dbl ? { standby: true } : {});",
+  "new": "selectCue(i, { standby: true });",
+  "why": "един клик само показва"
+ }
+]

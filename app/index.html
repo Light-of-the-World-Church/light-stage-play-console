@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play – console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="edit-mode">
+
+<!-- 1. Горна лента: заглавие · режим · състояние · нива · менюта -->
+<header id="top">
+  <div class="brand">
+    <button id="showTitle" class="title-btn" title="The open project · click – all projects">Play</button>
+    <span class="clock" title="Time since the start of the play"><span id="showClock">0:00</span></span>
+  </div>
+  <div class="seg" id="modeSeg" title="Show – for the performance, locked · Edit – preparing (⌘E)">
+    <button data-mode="show">Show</button><button data-mode="edit">Edit</button>
+  </div>
+  <span class="undo-group edit-only"><button id="btnUndo" class="ghost" title="Undo (⌘Z)">Undo</button><button id="btnRedo" class="ghost" title="Redo (⇧⌘Z)">Redo</button></span>
+  <div class="chips">
+    <button id="readyPill" class="chip"></button>
+    <button id="ppPill" class="chip"></button>
+    <button id="outPill" class="chip"></button>
+  </div>
+  <span class="spacer"></span>
+  <nav class="menu-btns">
+    <button id="btnProjects" class="ghost edit-only" title="New project, copy, switch">Projects</button>
+    <button id="btnPrompter" class="ghost" title="The prompter for the children (new window)">Prompter</button>
+    <button id="btnMedia" class="ghost edit-only" title="The project’s audio files">Files</button>
+    <button id="btnSettings" class="ghost" title="Sound, ProPresenter, versions">Settings</button>
+    <button id="btnTour" class="ghost" title="Tour: getting started or what’s new">Tour</button>
+    <button id="btnHelp" class="ghost" title="Help – keys and controls">?</button>
+  </nav>
+  <span id="saveState" class="save"></span>
+</header>
+
+<main id="main">
+  <!-- 2. Стъпки (избраната = СЛЕДВА) -->
+  <section id="cuesPane" class="pane">
+    <div class="pane-h"><span>Cues</span><span class="spacer"></span><button id="btnAddCue" class="sm edit-only" title="New cue after the selected one">+ Cue</button></div>
+    <div id="cues"></div>
+  </section>
+
+  <!-- 3. Управление: СЕГА (стъпката, която върви) · СТОП · ПАУЗА · GO; под тях тих ред СЛЕДВА, после реплики и звук -->
+  <section id="live" class="pane">
+    <div id="transport">
+      <div id="focusWarn" title="The keys go to another window (ProPresenter, the prompter…). Click here to bring them back to the console.">The keys do not reach the console – click here</div>
+      <div id="nowBox" class="now-box" title="The cue that is running now">
+        <div class="now-h">
+          <span id="nowState" class="state-tag">BEFORE THE START</span>
+          <span id="liveScene" class="scene"></span>
+          <span class="spacer"></span>
+          <button id="btnHold" class="xs hold hidden"></button>
+          <span class="cue-time"><span id="cueClock">0:00</span><span id="cueLen" class="dim"></span></span>
+        </div>
+        <h1 id="liveCue">—</h1>
+        <div id="strip" class="hidden" title="Paused: click – goes there and waits for Space"></div>
+      </div>
+      <button id="btnStop" class="stop" title="STOP (Esc): fades out → at once → this cue again → the start.&#10;Going back needs a second between the presses.">■ STOP<small>Esc</small></button>
+      <button id="btnPause" class="pause" title="Pause (Space)"><span class="pi"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19 12z"/></svg></span><span class="lbl">PAUSE</span><small>Space</small></button>
+      <button id="btnGo" class="go" title="GO (Enter) – starts the NEXT cue">GO<small>Enter</small></button>
+    </div>
+    <div id="now">
+      <div id="alarm" class="hidden" role="alert"></div>
+      <div id="nextBox" class="next-box" title="Starts on GO. To change it: the arrows or right-click a cue.">
+        <span class="lbl">NEXT</span>
+        <span id="nextCue" class="next-name">—</span>
+        <span class="next-sub"><span id="nextFrom" class="from"></span><span id="nextIcons" class="meta"></span></span>
+        <span id="nextNote" class="next-note"></span>
+      </div>
+      <div id="liveNotes" class="notes" style="display:none"></div>
+      <div class="now-cols">
+        <div class="col"><div id="linesH" class="col-h">Lines and voices</div><div id="liveLines" class="col-body"></div></div>
+        <div class="col" id="soundCol">
+          <div class="col-h">Playing now</div>
+          <div class="mixer" id="mixer" title="Sound level and which layers are on">
+            <label>Master <input type="range" id="lvMaster" min="0" max="1.5" step="0.01"></label>
+            <canvas id="meter" width="300" height="8" title="Output level"></canvas>
+          </div>
+          <div id="livePlaying" class="col-body"></div>
+        </div>
+      </div>
+    </div>
+    <div id="liveLog" class="log"></div>
+  </section>
+</main>
+
+<!-- 4. Тайм-лайн на избраната стъпка + Свойства (само в Редакция) -->
+<section id="bottom">
+  <div id="tlWrap">
+    <div id="split" title="Drag – timeline size · double-click – as it was"></div>
+    <div id="tlBar">
+      <span id="tlTag" class="state-tag"></span>
+      <b id="tlTitle">Timeline</b>
+      <span class="spacer"></span>
+      <span class="add-group edit-only" title="Add a block – in the selected layer if it is of this kind">
+        <button class="xs" data-add="audio" title="Sound – music, voice or effect">♪<span class="t"> Sound</span></button>
+        <button class="xs" data-add="fade" title="Stop – the layer’s sound fades out; with a screen selected – the wall is cleared">↘<span class="t"> Stop</span></button>
+        <button class="xs" data-add="screen" title="Picture or video on the wall (ProPresenter)">▭<span class="t"> Screen</span></button>
+        <button class="xs" data-add="text" title="Line for the prompter">T<span class="t"> Line</span></button>
+        <button class="xs" id="btnAddLayer" title="New layer: sound, screen or text">+<span class="t"> Layer</span></button>
+      </span>
+      <label class="zoom" title="Zoom. Far left – the whole cue. Wheel over the ruler – closer.">Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label>
+      <button id="btnTlFold" class="xs ghost" title="Hide / show the timeline (remembered for each mode)">▾</button>
+    </div>
+    <div id="tlScroll"><div id="timeline"></div></div>
+    <div id="tlHint" class="hint"></div>
+  </div>
+  <!-- Дясната лента: горе „Екрани“, под тях „Свойства“ (Редакция) или „Звучи сега“ (Шоу – applySides го мести тук) -->
+  <div id="side">
+    <section id="screens" class="screens"></section>
+    <div id="splitS" title="Drag – height · double-click – as it was"><i title="Drag – width and height together"></i></div>
+    <aside id="insp" class="edit-only"></aside>
+  </div>
+</section>
+
+<!-- Делители на страничните ленти: влачат се; стрелката свива / отваря (main.js: SIDES) -->
+<div id="splitL" class="vsplit" title="Drag – width · double-click – as it was"><button class="vfold">◂</button></div>
+<div id="splitR" class="vsplit" title="Drag – width · double-click – as it was"><button class="vfold">▸</button></div>
+
+<div id="startOverlay">
+  <div class="start-box">
+    <div class="start-lbl">PROJECT</div>
+    <h2 id="startTitle">Play</h2>
+    <p>Press “Start” to turn the sound on.</p>
+    <button id="btnStart" class="go">Start</button>
+    <button id="btnStartTour" class="ghost sm" title="Start with a short tour of the console">First time here? Start with a tour</button>
+    <button id="btnStartProjects" class="ghost sm" title="Open or create a project">Another project…</button>
+    <p class="dim">Enter – GO · Space – pause · Esc – STOP · ? – help</p>
+  </div>
+</div>
+<div id="modal" class="hidden"><div class="box"><div class="mh"><b id="modalTitle"></b><button id="modalClose" class="ghost">✕</button></div><div id="modalBody"></div></div></div>
+<div id="toasts"></div>
+
+<script src="/lang.js"></script>
+<script src="lang/bg.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/core.js"></script>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/propresenter.js"></script>
+<script src="js/prompter-sync.js"></script>
+<script src="js/ui-list.js"></script>
+<script src="js/ui-live.js"></script>
+<script src="js/ui-screens.js"></script>
+<script src="js/ui-timeline.js"></script>
+<script src="js/ui-inspector.js"></script>
+<script src="js/ui-dialogs.js"></script>
+<script src="js/ui-tour.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

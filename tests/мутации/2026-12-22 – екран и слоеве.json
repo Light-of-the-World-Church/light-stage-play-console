@@ -1,0 +1,344 @@
+[
+ {
+  "file": "app/js/state.js",
+  "old": "  mergeVideoLayers();\n",
+  "new": "  show.layers.forEach(l => { if (l.kind === 'video') l.kind = 'screen'; });\n",
+  "why": "старият слой „Видео“ се слива с „Екран“"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "screens.find(l => !!l.carry === !!V.carry) : screens[0]",
+  "new": "screens[0] : screens[0]",
+  "why": "видео слой с друго „продължава“ остава отделен"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "c.stopLayers.map(id => id === V.id ? S.id : id)",
+  "new": "c.stopLayers",
+  "why": "„спира при GO“ минава с блоковете"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "it.mediaType === 'video' && it.loop === true;",
+  "new": "it.mediaType === 'video';",
+  "why": "старо видео без отметка е „веднъж“"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "it.len = +it.len || +it.duration || 0; it.duration = 0;",
+  "new": "it.len = +it.len || +it.duration || 0;",
+  "why": "в цикъл – стои, докато не се смени"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "else it.duration = +it.len || 0;",
+  "new": "else it.duration = 0;",
+  "why": "веднъж – стъпката чака дължината на файла"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "if (loop == null) loop = it.mediaType === 'video' ? it.loop === true : true;",
+  "new": "if (loop == null) loop = true;",
+  "why": "смяна на файла не мени „веднъж“"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "const hold = it.mediaType === 'video' && !ppLoops(it) ? 0 : +it.duration || 0;",
+  "new": "const hold = +it.duration || 0;",
+  "why": "дължината на видео не става „Стои на екрана“"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "const LIVE_SETTINGS = ['layerVol', 'layerOff'];",
+  "new": "const LIVE_SETTINGS = ['layerVol'];",
+  "why": "⌘Z не включва / изключва слоеве"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "PP_STATE.includes(i.action) && layerOn(layerOf(i));",
+  "new": "PP_STATE.includes(i.action);",
+  "why": "скрит слой не е на стената"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "if (!layerById(k) || !st.layerOff[k]) delete st.layerOff[k];",
+  "new": "if (false) delete st.layerOff[k];",
+  "why": "без остатъци от изтрити слоеве"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "if (!scr.length || scr.some(layerOn)) showContext()",
+  "new": "showContext()",
+  "why": "скрит екран не пълни „Липсват“"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "isCarry(l) && layerOn(l) && show.cues",
+  "new": "isCarry(l) && show.cues",
+  "why": "скрит слой няма релса"
+ },
+ {
+  "file": "app/js/audio.js",
+  "old": "layerOn(l) ? layerVol(l) : 0;",
+  "new": "layerVol(l);",
+  "why": "заглушен слой не се чува"
+ },
+ {
+  "file": "app/js/audio.js",
+  "old": "?.ducks && layerOn(layerById(p.layer))",
+  "new": "?.ducks",
+  "why": "заглушен слой не приглушава другите"
+ },
+ {
+  "file": "app/js/audio.js",
+  "old": "l.kind === 'audio' && !l.carry && layerOn(l));",
+  "new": "l.kind === 'audio' && !l.carry);",
+  "why": "записът за резерва се чува и при заглушени гласове"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "case 'pp': if (layerOn(layerOf(it))) {",
+  "new": "case 'pp': if (true) {",
+  "why": "скрит екран не праща към стената"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "if (x.prev.screen && !x.go.screen &&",
+  "new": "if (false &&",
+  "why": "„изчиства се при GO“ чисти стената"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "i.mediaType === 'video' && !ppLoops(i) && !(d > 0)",
+  "new": "i.mediaType === 'video' && !(d > 0)",
+  "why": "видео в цикъл не прави края неизвестен"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "stops.has(e.layer)",
+  "new": "false",
+  "why": "скок след изчистване – стената е празна"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (!len || !on()) return;",
+  "new": "return;",
+  "why": "видео в цикъл се следи"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "        if (isRunning()) ppCommand(it);\n",
+  "new": "        ppCommand(it);\n",
+  "why": "след СТОП пултът не пуска видео сам"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "const len = a && a.is_playing ?",
+  "new": "const len = a ?",
+  "why": "не се меси, ако ProPresenter не показва видеото"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "|| (b.is_playing && b.uuid !== a.uuid)",
+  "new": "",
+  "why": "пуснато е друго видео – не се знае за нашето"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (!on && !(wallShown && wallShown.layer === L.id)) return;",
+  "new": "if (!on) return;",
+  "why": "скриване на живо чисти стената"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "wallAt(live.cue) || (on ? null : { type: 'pp', action: 'clearMedia' });",
+  "new": "on ? wallAt(live.cue) : { type: 'pp', action: 'clearMedia' };",
+  "why": "скриеш ли единия екран, идва другият – без черно"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (line && !layerOn(layerOf(line))) line = null;",
+  "new": "",
+  "why": "скрит текст не излиза на сцената"
+ },
+ {
+  "file": "app/js/prompter-sync.js",
+  "old": "live.activeLine && layerOn(layerOf(live.activeLine)) ? live.activeLine : null;",
+  "new": "live.activeLine;",
+  "why": "скрит текст не излиза на суфльора"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "if (on && (!editing() || isRunning()) && !armedTwice(",
+  "new": "if (on && !editing() && isRunning() && !armedTwice(",
+  "why": "изключване в Шоу – второ натискане"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "for (const k of ks) show.cues[k].stopLayers = (show.cues[k].stopLayers || []).filter(x => x !== it.layer);",
+  "new": "",
+  "why": "„Спира“ – само на едно място"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "off.length",
+  "new": "false",
+  "why": "„Преди началото“ казва за изключен слой"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "setMedia(it, r.m, r.loop !== false); n++;",
+  "new": "setMedia(it, r.m, true); n++;",
+  "why": "повтаря ли се – за всяко видео поотделно"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "  show.settings.layerOff[S.id] = true;\n",
+  "new": "",
+  "why": "резервата е скрита"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "(layerOf(it) || {}).spare) continue;",
+  "new": "false) continue;",
+  "why": "замяната не пипа резервата"
+ },
+ {
+  "file": "app/js/main.js",
+  "old": "  if (what === 'fade' && type === 'pp') it.action = 'clearMedia';\n",
+  "new": "",
+  "why": "„↘ Спри“ в екран – „Изчисти“"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  if (it && !loopStays(it)) ppCommand(it);",
+  "new": "  if (it) ppCommand(it);",
+  "why": "повторение – видеото от предишна стъпка не почва пак"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "{ if (!loopStays(it)) { ppCommand(it); if (PP_STATE",
+  "new": "{ if (true) { ppCommand(it); if (PP_STATE",
+  "why": "повторение – своето видео не почва пак"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "const loopStays = it => live.repeat && ",
+  "new": "const loopStays = it => ",
+  "why": "пусната с ръка – видеото се праща"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "show.cues[n].vidOn ? vidFrom(n) : null;",
+  "new": "vidFrom(n);",
+  "why": "без отметка – както досега"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "!ppLoops(it) && x.go.screen === it",
+  "new": "x.go.screen === it",
+  "why": "видео в цикъл няма секунда"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "if (jump || !(Math.abs(wallPos(plan.it) - plan.want()) < VID_DRIFT)) ppVideoAt",
+  "new": "ppVideoAt",
+  "why": "дошла сама – видеото не се пипа"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "if (jump || !(Math.abs(wallPos(plan.it) - plan.want()) < VID_DRIFT)) ppVideoAt",
+  "new": "if (jump) ppVideoAt",
+  "why": "ранно GO – отива на секундата"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "    if (p) p.endAt = ",
+  "new": "    if (false) p.endAt = ",
+  "why": "секундата мести края на предишната"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "    if (v && v.from === k - 1 && cue.end === 'next') show",
+  "new": "    if (false) show",
+  "why": "краят мести секундата"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "live.cue === n && live.stoppedAt == null ? plan.want() : null",
+  "new": "plan.want()",
+  "why": "след СТОП видеото не се мести"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "=> !!a && a.is_playing && vidSame(it, a);",
+  "new": "=> !!a && a.is_playing;",
+  "why": "мести само своето видео"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (v && v.it === it) { ppVideoAt",
+  "new": "  if (false) { ppVideoAt",
+  "why": "стената се върна – на правилната секунда"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "    if (!held && !vidIs(it, a)) { toast(",
+  "new": "    if (false) { toast(",
+  "why": "не тръгне ли видеото – казва го"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "performance.now(); vidHold(); }",
+  "new": "performance.now(); }",
+  "why": "СТОП спира видеото"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "live.pausedPbs.forEach(pausePlayback); vidHold();",
+  "new": "live.pausedPbs.forEach(pausePlayback);",
+  "why": "ПАУЗА спира видеото"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "live.pausedPbs = []; vidResume();",
+  "new": "live.pausedPbs = [];",
+  "why": "след пауза видеото продължава"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "videoGo(n, jump || held, plan)",
+  "new": "videoGo(n, jump, plan)",
+  "why": "след СТОП – на секундата и тръгва"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "if (held && !wallItems(cue)",
+  "new": "if (false && !wallItems(cue)",
+  "why": "след СТОП, GO на следващата – видеото тръгва"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "!ppLoops(it) ? it : null };",
+  "new": "true ? it : null };",
+  "why": "видео в цикъл не спира при СТОП"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "wallShown.t0 += performance.now() - wallShown.heldAt; delete",
+  "new": "delete",
+  "why": "пултът знае къде е видеото след пауза"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (!vidHeld || (a && !vidIs(it, a))) return;",
+  "new": "if (!vidHeld) return;",
+  "why": "свършило видео не се пипа"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "&& performance.now() - wallShown.t0 < VID_WAIT; w",
+  "new": "&& false; w",
+  "why": "СТОП веднага след GO – видеото спира, щом тръгне"
+ }
+]

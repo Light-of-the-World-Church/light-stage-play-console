@@ -1,0 +1,68 @@
+[
+ {
+  "file": "app/js/transport.js",
+  "old": "live.showT0 = performance.now(); ppLook('start');",
+  "new": "live.showT0 = performance.now();",
+  "why": "първото GO включва Look за сценката"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  wallBlack(); ppStage(null); ppLook('end');",
+  "new": "  wallBlack(); ppStage(null);",
+  "why": "обратно в началото – Look в края"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  const ok = !!name && name === p.lookName;",
+  "new": "  const ok = true;",
+  "why": "слайд само с Look за сценката"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "    let k = who ? texts.findIndex((s, i) => fits(i) && s.startsWith(who)) : -1;",
+  "new": "    let k = -1;",
+  "why": "името има предимство"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "    if (k >= 0) { used.add(k); map[l.id] = k; }",
+  "new": "    if (k >= 0) { map[l.id] = k; }",
+  "why": "еднакви реплики – различни слайдове"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  else if (!quiet && !lookWarned) { lookWarned = true; toast(",
+  "new": "  else if (!quiet) { lookWarned = true; toast(",
+  "why": "предупреждава веднъж"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "      if (!line || done) await pp('v1/stage/message', { method: 'DELETE' });",
+  "new": "      if (!line) await pp('v1/stage/message', { method: 'DELETE' });",
+  "why": "има слайд – съобщението се маха"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (I.missing.length) return",
+  "new": "  if (false) return",
+  "why": "реплики без слайд – предупреждение"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (I.look === false) return",
+  "new": "  if (false) return",
+  "why": "липсващ Look – червено"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "p[key] = s.value; p[nameKey] = x ? x.name : '';",
+  "new": "p[key] = s.value;",
+  "why": "името се пази (Look-ът се сравнява по име)"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "  if (!line) { await pp('v1/clear/layer/slide'); return true; }",
+  "new": "  if (!line) return true;",
+  "why": "в началото слайдът се изчиства"
+ }
+]

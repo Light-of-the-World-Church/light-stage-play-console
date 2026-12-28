@@ -1,0 +1,116 @@
+[
+ {
+  "file": "app/js/ui-live.js",
+  "old": "...held, ...own, ...rest",
+  "new": "...held, ...own.filter(r => r.p), ...rest",
+  "why": "редовете стоят, докато е стъпката"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "(pre && curCue()) || cue;\n  const snd",
+  "new": "cue;\n  const snd",
+  "why": "Редакция – звуците на избраната стъпка"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "rest.filter(p => (pbCarry(p) || p.kind === 'video') && !p.stopping);",
+  "new": "[];",
+  "why": "музиката от по-рано е най-горе"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "done: sc === cue && live.fired.has(it.id)",
+  "new": "done: false",
+  "why": "минал звук се познава"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "...rest.filter(p => !top.includes(p)).map(p => ({ p }))];",
+  "new": "];",
+  "why": "записът за резерва се вижда"
+ },
+ {
+  "file": "app/js/core.js",
+  "old": "(it && it.mute ? 0 : itemLvl(it))",
+  "new": "itemLvl(it)",
+  "why": "заглушаване на един звук"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "  syncLevels();\n",
+  "new": "",
+  "why": "⌘Z мени и звучащото"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "if (!it.mute && isRunning() && !armedTwice(",
+  "new": "if (false && !armedTwice(",
+  "why": "докато върви – второ натискане"
+ },
+ {
+  "file": "app/js/core.js",
+  "old": "&& (!it.sndOf || it.sndOf === it.target);",
+  "new": ";",
+  "why": "сменено видео – пак от ProPresenter"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "if (PP_STATE.includes(it.action)) wallSound(it); }",
+  "new": "}",
+  "why": "звукът тръгва с видеото"
+ },
+ {
+  "file": "app/js/transport.js",
+  "old": "  wallSoundGo(n, offset, jump, held, plan);\n",
+  "new": "",
+  "why": "звукът при GO, скок и секунда"
+ },
+ {
+  "file": "app/js/audio.js",
+  "old": "  if (!sndPult(it)) { if (cur) wallSound(null); return; }\n",
+  "new": "  if (!sndPult(it)) return;\n",
+  "why": "скок към друга картина – спира"
+ },
+ {
+  "file": "app/js/audio.js",
+  "old": "wallSound(it, plan.want()); return; }",
+  "new": "wallSound(it, 0); return; }",
+  "why": "от секундата на видеото"
+ },
+ {
+  "file": "app/js/audio.js",
+  "old": "wallSound(it, wallPos(it) || 0);",
+  "new": "wallSound(it, 0);",
+  "why": "след СТОП – оттам, където е видеото"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (isRunning() && !live.pausedAt) wallSound(it);",
+  "new": "",
+  "why": "показан екран – звукът отначало с видеото"
+ },
+ {
+  "file": "app/js/ui-inspector.js",
+  "old": "if (L.kind !== 'text') { applyLevels();",
+  "new": "if (L.kind === 'audio') { applyLevels();",
+  "why": "скрит екран заглушава видеото"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": "[...from.map(x => ({ it: x.it, from: x.from })), ...own];",
+  "new": "own;",
+  "why": "Редакция: и музиката от по-рано"
+ },
+ {
+  "file": "app/js/propresenter.js",
+  "old": "if (x && !x.snd) edit(() => { delete x.sndOn; });",
+  "new": "",
+  "why": "без звук във видеото – остава от ProPresenter"
+ },
+ {
+  "file": "app/js/ui-live.js",
+  "old": ".some(i => i.start < 0.05));      // сменено",
+  "new": ".some(i => false));      // сменено",
+  "why": "Редакция: музика, сменена още в началото, не се показва"
+ }
+]

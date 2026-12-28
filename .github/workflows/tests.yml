@@ -1,0 +1,15 @@
+# Every change is checked on a Mac at GitHub: the same tools/run_tests.sh as at home. Silent, no ProPresenter.
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: tools/run_tests.sh
