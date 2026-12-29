@@ -59,6 +59,8 @@ D_AUDIO, D_BACKUPS, D_SCREEN, D_DOCS = "Аудио", "Резервни копи�
 AUDIO_FOLDERS = ("Музика", "Гласове", "Песни", "Деца (бекъп)")
 SUBFOLDERS = (D_AUDIO, D_SCREEN, D_DOCS, D_BACKUPS)
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".aif", ".aiff", ".ogg", ".flac", ".caf"}
+PICTURE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp"}         # картините и видеата на собствения екран (папката „Екран“)
+FILM_EXT = {".mp4", ".m4v", ".mov", ".webm"}
 STORED_EXT = {".mp3", ".m4a", ".aac", ".png", ".jpg", ".jpeg", ".mp4", ".mov", ".m4v", ".zip", ".docx"}
 KEEP_BACKUPS = 200            # автоматичните копия; ръчните „версии“ не се трият
 BACKUP_AUTO = re.compile(r"^show-\d{8}-\d{6}\.json$")
@@ -77,6 +79,9 @@ mimetypes.add_type("audio/aiff", ".aiff")
 mimetypes.add_type("audio/flac", ".flac")
 mimetypes.add_type("audio/x-caf", ".caf")
 mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
+mimetypes.add_type("video/mp4", ".m4v")
 
 
 def home_folder():
@@ -166,17 +171,32 @@ def find_video(name):
     return None, ""
 
 
-def video_has_sound(name):
+def screen_files(folder):
+    """Картините и видеата в „Екран“ на проекта (и в подпапките) – за собствения екран."""
+    out = []
+    for dirpath, dirs, names in os.walk(folder):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        for n in names:
+            ext = os.path.splitext(n)[1].lower()
+            if not n.startswith(".") and ext in PICTURE_EXT | FILM_EXT:
+                full = os.path.join(dirpath, n)
+                out.append({"path": nfc(os.path.relpath(full, folder).replace(os.sep, "/")), "type": "video" if ext in FILM_EXT else "image",
+                            "size": os.path.getsize(full), "mtime": os.path.getmtime(full)})
+    return sorted(out, key=lambda x: x["path"].lower())
+
+
+def video_has_sound(name, src=None):
     """Има ли звук във видеото: True / False; None – не се знае (няма такъв файл). Само чете."""
-    src, _ = find_video(name)
+    src = src or find_video(name)[0]
     if not src:
         return None
     return subprocess.run(["afinfo", src], capture_output=True, timeout=20).returncode == 0
 
 
-def video_sound(audio, name):
-    """Звукът на видео от ProPresenter като отделен файл в „Аудио/Видеа“ (afconvert е част от macOS). Видеото само се чете."""
-    src, stem = find_video(name)
+def video_sound(audio, name, src=None):
+    """Звукът на видео като отделен файл в „Аудио/Видеа“ (afconvert е част от macOS). Видеото само се чете.
+    src – видео от папката „Екран“ на проекта (собственият екран); без него – от ProPresenter, по името."""
+    src, stem = (src, os.path.splitext(os.path.basename(nfc(src)))[0]) if src else find_video(name)
     if not src:
         raise ValueError(L("cannot find the video “%s” in the ProPresenter folder") % name)
     dest = os.path.join(audio, D_VIDSND, clean_name(stem) + ".m4a")
@@ -720,7 +740,8 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/video-sound":                  # ?name=… – има ли звук във видеото
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             try:
-                return self.send_json({"sound": video_has_sound((q.get("name") or [""])[0])})
+                src = self.screen_video((q.get("file") or [""])[0])
+                return self.send_json({"sound": video_has_sound((q.get("name") or [""])[0], src)})
             except (OSError, subprocess.SubprocessError):
                 return self.send_json({"sound": None})
         if p == "/api/media":
@@ -737,6 +758,9 @@ class Handler(BaseHTTPRequestHandler):
                         files.append({"path": rel, "size": os.path.getsize(full), "mtime": os.path.getmtime(full)})
             files.sort(key=lambda x: x["path"].lower())
             return self.send_json(files)
+        if p == "/api/screen-files":                 # картините и видеата в „Екран“ – за собствения екран
+            name, d = self.project()
+            return self.send_json(screen_files(os.path.join(d, D_SCREEN))) if d else self.no_project(name)
         if p == "/api/disk":                         # свободното място на диска с проектите
             return self.send_json({"free": shutil.disk_usage(PROJECTS if os.path.isdir(PROJECTS) else os.path.expanduser("~")).free})
         if p == "/api/projects":
@@ -761,6 +785,10 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/media/"):
             name, d = self.project()
             return self.send_file(safe_join(os.path.join(d, D_AUDIO), p[len("/media/"):]) if d else None)
+        if p.startswith("/screen/"):
+            name, d = self.project()
+            f = safe_join(os.path.join(d, D_SCREEN), p[len("/screen/"):]) if d else None
+            return self.send_file(f if f and os.path.splitext(f)[1].lower() in PICTURE_EXT | FILM_EXT else None, cache=True)      # адресът носи времето на файла (?v=)
         if p.startswith("/tests/"):
             return self.send_file(safe_join(TESTS, p[len("/tests/"):]))
         if p in ("/", ""):
@@ -790,19 +818,22 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
-        if p.startswith("/api/upload/"):
+        for url, sub, exts, only in (("/api/upload/", D_AUDIO, AUDIO_EXT, L("audio files only")),
+                                     ("/api/upload-screen/", D_SCREEN, PICTURE_EXT | FILM_EXT, L("pictures and videos only"))):
+            if not p.startswith(url):
+                continue
             name, d = self.project()
             if not d:
                 return self.no_project(name)
-            audio = os.path.join(d, D_AUDIO)
-            dest = safe_join(audio, p[len("/api/upload/"):])
-            if not dest or os.path.splitext(dest)[1].lower() not in AUDIO_EXT:
-                return self.fail(L("audio files only"))
+            base = os.path.join(d, sub)
+            dest = safe_join(base, p[len(url):])
+            if not dest or os.path.splitext(dest)[1].lower() not in exts:
+                return self.fail(only)
             try:
-                dest, how = self.receive_audio(dest, os.path.realpath(audio))
+                dest, how = self.receive_file(dest, os.path.realpath(base), exts)
             except OSError as e:
                 return self.fail(L("the file was not saved completely – ") + (e.strerror or str(e)))
-            return self.send_json({"ok": True, "path": nfc(os.path.relpath(dest, os.path.realpath(audio)).replace(os.sep, "/")), "how": how})
+            return self.send_json({"ok": True, "path": nfc(os.path.relpath(dest, os.path.realpath(base)).replace(os.sep, "/")), "how": how})
         if p == "/api/projects/import":
             fname = (self.query().get("name") or [L("Imported project") + ".zip"])[0]
             os.makedirs(DATA, exist_ok=True)
@@ -818,8 +849,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True, "name": name})
         self.send_error(404)
 
-    def receive_audio(self, dest, audio):
-        """Нов файл в „Аудио“: първо във временен, после на място. Нищо не се презаписва и нищо не се удвоява напразно.
+    def screen_video(self, rel):
+        """Видео от „Екран“ на отворения проект → пълният път (None – няма такова)."""
+        d = self.project()[1] if rel else None
+        f = safe_join(os.path.join(d, D_SCREEN), rel) if d else None
+        return f if f and os.path.isfile(f) and os.path.splitext(f)[1].lower() in FILM_EXT else None
+
+    def receive_file(self, dest, base, exts):
+        """Нов файл в „Аудио“ или „Екран“: първо във временен, после на място. Нищо не се презаписва и нищо не се удвоява напразно.
         → (път, how): new – записан; same – същият вече е в проекта; renamed – името е заето от друг файл."""
         folder = os.path.dirname(dest)
         os.makedirs(folder, exist_ok=True)
@@ -829,10 +866,10 @@ class Handler(BaseHTTPRequestHandler):
             if self.receive_to(tmp):
                 raise OSError(L("upload interrupted"))
             size = os.path.getsize(tmp)
-            for dirpath, _, names in sorted(os.walk(audio), key=lambda x: x[0] != folder):      # първо в същата папка
+            for dirpath, _, names in sorted(os.walk(base), key=lambda x: x[0] != folder):      # първо в същата папка
                 for n in sorted(names):
                     full = os.path.join(dirpath, n)
-                    if os.path.splitext(n)[1].lower() in AUDIO_EXT and os.path.getsize(full) == size and filecmp.cmp(tmp, full, shallow=False):
+                    if os.path.splitext(n)[1].lower() in exts and os.path.getsize(full) == size and filecmp.cmp(tmp, full, shallow=False):
                         return full, "same"
             how, (stem, ext), k = "new", os.path.splitext(dest), 2
             while os.path.exists(dest):
@@ -895,7 +932,11 @@ class Handler(BaseHTTPRequestHandler):
             if not d:
                 return self.no_project(name)
             try:
-                return self.send_json({"ok": True, "path": video_sound(os.path.join(d, D_AUDIO), self.body_json().get("name"))})
+                b = self.body_json()
+                src = self.screen_video(b.get("file"))
+                if b.get("file") and not src:
+                    raise ValueError(L("cannot find the video “%s” in the “Екран” folder") % b["file"])
+                return self.send_json({"ok": True, "path": video_sound(os.path.join(d, D_AUDIO), b.get("name"), src)})
             except (ValueError, OSError, subprocess.SubprocessError) as e:
                 return self.fail(str(e) if isinstance(e, ValueError) else L("the sound could not be extracted"), 422)
         if p == "/api/backups/snapshot":

@@ -12,7 +12,7 @@ One page for the person at the console. If this is your first time, press **Tour
 |---|---|
 | Address (red, "Test") | **To the real one**, or open the console from its icon |
 | Sound | **Test tone**: do you hear it in the hall? If not: **Settings → Program → Output** |
-| Wall | **Turn on** or **Check**. Still red: start ProPresenter |
+| Wall | **Turn on** or **Check**. Still red: start ProPresenter. If the play uses the console's own window: **Open**, drag it to the hall's screen, press **F**, then click in the console again |
 | Stage | yellow, "lines have no slide": tell whoever prepared the play; it can go on like this. Red: **Settings** |
 | Screens "were left on for the play" | the console was closed in the middle last time. **Restore** puts the screens back |
 | Prompter (optional) | **Open**, move the window to the second screen, press **F** for full screen |
@@ -26,7 +26,7 @@ One page for the person at the console. If this is your first time, press **Tour
 
 | What | How |
 |---|---|
-| **GO** – the next cue | **Enter** or the big green button. It gets a ring when it is time |
+| **GO** – the next cue | **Enter** or the big **GO** button (green; red if the switcher colours are chosen in Settings). It gets a ring when it is time |
 | When do I press? | Under the line it says **GO when you hear: "…the last words"**. Wait for them |
 | **STOP** | **Esc**: everything fades out. Again: at once. Again: the same cue from its start. Again: the start of the play, and the wall is **black** until GO. The button says what the next press will do |
 | Pause | **Space**: everything stands still. Space again goes on |
@@ -51,6 +51,7 @@ One page for the person at the console. If this is your first time, press **Tour
 | You started the wrong cue | **Esc**, choose the right one with the arrows, **GO** |
 | No sound | **Master** in Playing now; the sound badge at the top (red = no output); **Settings → Program → Output** |
 | The wall does not change | the **ProPres** badge at the top (red = no connection). The play goes on with sound. Repair ProPresenter between scenes; when it returns, the console shows the right picture by itself |
+| "The picture window is closed" (red) | press the red **Pictures** badge at the top: the window opens and shows the right picture. Drag it to the hall's screen, **F** |
 | No picture, but ProPres is green | the eye next to the screen layer in Playing now: if it is crossed out, press it **twice** |
 | One voice is too quiet or too loud | its fader in Playing now: drag it, or scroll with the pointer on it |
 | One sound must be silent | the loudspeaker next to its fader, **twice**. The timing of the cue does not change |

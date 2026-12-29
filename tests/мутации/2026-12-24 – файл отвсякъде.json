@@ -1,8 +1,8 @@
 [
  {
   "file": "app/js/ui-dialogs.js",
-  "old": "if (!await askCopy(good, folder)) return [];",
-  "new": "askCopy(good, folder);",
+  "old": "if (!await askCopy(good, 'Аудио/' + folder)) return [];",
+  "new": "askCopy(good, 'Аудио/' + folder);",
   "why": "копира, без да чака отговор"
  },
  {

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Собственият екран – проба</title>
+</head><body>
+<!-- Проба на собствения екран с ИСТИНСКИЯ прозорец (wall.html), истински картини и видео от tests/екран – в истинско време, без звук.
+     Пуска я tools/run_tests.sh; „load“ чака, докато пробата свърши (tools/shot_hold.py), после Chrome записва страницата. -->
+<iframe id="A" src="/?test&lang=bg" style="width:1200px;height:700px;border:0"></iframe>
+<iframe id="B" style="width:640px;height:360px;border:0"></iframe>
+<script>
+'use strict';
+const HOLD = new URLSearchParams(location.search).get('hold'), out = [], A = document.getElementById('A'), B = document.getElementById('B');
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'http://127.0.0.1:' + HOLD + '/hold?wall' }));      // „load“ чака края на пробата
+const sleep = ms => new Promise(r => setTimeout(r, ms)), P = code => A.contentWindow.eval(code);
+const until = async (what, f, ms = 6000) => { const end = Date.now() + ms; for (;;) { let v; try { v = await f(); } catch {} if (v) return v; if (Date.now() > end) throw new Error('не дочаках: ' + what); await sleep(25); } };
+const ok = (v, what) => { if (!v) throw new Error(what); };
+const test = async (name, f) => { try { await f(); out.push('✓ ' + name); } catch (e) { out.push('✗ ' + name + '\n    → ' + e.message); } };
+const lays = () => [...B.contentDocument.querySelectorAll('.lay')], top_ = () => lays().at(-1), film = () => top_() && top_().querySelector('video');
+const alone = async sel => { await until('само ' + sel, () => lays().length === 1 && (sel ? top_().querySelector(sel) : !top_().firstElementChild)); return top_(); };
+const GO = async () => { await sleep(700); P('goNext()'); };        // две GO едно след друго са за едно (както при човек)
+const openB = () => { B.src = '/wall.html?test&lang=bg'; };
+/* Какво се вижда: средната точка от снимката, която прозорецът праща на пулта */
+async function colour(at = .5) {
+  const s = await P("wallSend('ask', { pic: true })"), i = new Image(); if (!s.pic) return 'черно';
+  i.src = s.pic; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+  const [r, gr, b] = g.getImageData(Math.round(i.width * at), i.height / 2, 1, 1).data; return r > 120 && gr < 90 ? 'червено' : b > 120 && gr < 90 ? 'синьо' : gr > 60 && r < 90 ? 'зелено' : r + gr + b < 60 ? 'черно' : [r, gr, b].join();
+}
+(async () => {
+  try {
+    await until('пулта', () => P('!!show && !!show.cues'), 15000);
+    await P("startEngine()");
+    P(`Object.assign(show, { layers: [{ id: 'S', kind: 'screen', name: 'Екран', color: '#74a89b', carry: true }], cues: [
+      { id: 'k1', name: 'Червена', items: [{ id: 'i1', type: 'pp', layer: 'S', start: 0, action: 'media', playlist: 'X', target: 'uuid-от-ProPresenter', targetName: 'Red', mediaType: 'image' }] },
+      { id: 'k2', name: 'Видео в цикъл', items: [{ id: 'i2', type: 'pp', layer: 'S', start: 0, action: 'media', playlist: 'own', target: 'Clip.mp4', targetName: 'Clip', mediaType: 'video', loop: true, len: 2, duration: 0 }] },
+      { id: 'k3', name: 'Видео веднъж', items: [{ id: 'i3', type: 'pp', layer: 'S', start: 0, action: 'media', playlist: 'own', target: 'Clip.mp4', targetName: 'Clip', mediaType: 'video', loop: false, len: 2, duration: 2 }] },
+      { id: 'k4', name: 'Синя', items: [{ id: 'i4', type: 'pp', layer: 'S', start: 0, action: 'media', playlist: 'own', target: 'Нови/Син 100%.png', targetName: 'Син 100%', mediaType: 'image' }] },
+      { id: 'k5', name: 'Счупено', items: [{ id: 'i5', type: 'pp', layer: 'S', start: 0, action: 'media', playlist: 'own', target: 'Broken.mov', targetName: 'Broken', mediaType: 'video', loop: true }] },
+      { id: 'k6', name: 'Черно', items: [{ id: 'i6', type: 'pp', layer: 'S', start: 0, action: 'clearMedia' }] } ] }); normalize(); show.settings.pp.enabled = true; show.settings.pp.fade = 0.3; setMode('show'); selectCue(0, { standby: true });`);
+    await test('Затворен прозорец: пултът го казва и предлага „Отвори“', async () => {
+      await P("setOut('own')");
+      await until('„затворен“', () => P("ppOnline === false && /затворен/.test(ownRow()[1]) && ownRow()[2] === 'Отвори'"));
+      ok(P("$('#ppPill').textContent.includes('затворен прозорец')"), 'значката горе');
+      ok(!P("$('#btnWall').classList.contains('hidden')"), 'бутонът „Картини“ се вижда');
+      ok(P("readiness().filter(r => /Не може да се покаже/.test(r.what)).length") === 1, 'счупеното видео е в „Подготовка“: ' + P("JSON.stringify(readiness().map(r => r.what))"));
+    });
+    await test('Отворен: пултът го вижда сам', async () => { openB(); await until('връзка', () => P('ppOnline === true')); ok(P("/F/.test(ownRow()[1])"), 'казва, че не е на цял екран'); });
+    await test('Стъпка 1: картината от стар проект (ProPresenter) се намира по името', async () => {
+      await GO(); await alone('img'); ok(await colour() === 'червено', await colour()); ok(P("wallHas(show.cues[0].items[0])"), 'пултът знае какво е на екрана');
+    });
+    let lag = 0;
+    await test('Стъпка 2: видеото вече е заредено, тръгва веднага и се повтаря', async () => {
+      await sleep(2300);                                      // проверката на 2 сек праща какво следва
+      ok(B.contentWindow.eval("[...ready.keys()].some(k => k.includes('Clip.mp4'))"), 'заредено е преди GO');
+      const t0 = performance.now(); P('goNext()'); await until('видеото', () => film() && !film().paused, 3000); lag = performance.now() - t0;
+      ok(lag < 800, 'закъснение ' + Math.round(lag) + ' ms'); const v = film();
+      ok(v.loop && v.muted, 'в цикъл и без звук'); await sleep(2600); ok(!v.paused && !v.ended, 'след края си върви пак');
+      ok(await colour(.02) === 'зелено', await colour(.02)); ok(lays().length === 1, 'старата картина е махната');
+    });
+    await test('Стъпка 3: видео веднъж – ПАУЗА и СТОП го спират, накрая стои последният кадър', async () => {
+      await GO(); await until('второто видео', () => film() && !film().loop && !film().paused);
+      await sleep(400); P('pauseShow()'); await until('спряно', () => film().paused); const at = film().currentTime; ok(at > 0.1 && at < 1.5, 'на ' + at);
+      await sleep(300); ok(film().currentTime === at, 'стои на кадъра'); P('resumeShow()'); await until('върви', () => !film().paused);
+      await until('края', () => film().ended, 4000); ok(await colour(.9) === 'зелено', 'последният кадър: ' + await colour(.9));
+    });
+    await test('Стъпка 4: файл в подпапка с български букви и %', async () => { await GO(); await until('снимката', () => top_().querySelector('img')); await alone('img'); ok(await colour() === 'синьо', await colour()); });
+    await test('Презареден прозорец: картината се връща сама', async () => {
+      B.contentWindow.old = true; B.contentWindow.location.reload(); await until('презареден', () => !B.contentWindow.old); await until('пак синя', () => top_() && top_().querySelector('img')); ok(await colour() === 'синьо', await colour());
+    });
+    await test('Паднал прозорец, който не е казал „довиждане“: отворен пак – картината се връща', async () => {
+      B.contentWindow.eval('CH.close()'); B.contentWindow.old = true; B.contentWindow.location.reload(); await until('презареден', () => !B.contentWindow.old); await until('пак синя', () => top_() && top_().querySelector('img'), 5000);
+    });
+    await test('Стъпка 5: счупено видео – казва го, а старата картина остава', async () => {
+      P("$('#toasts').innerHTML = ''"); await GO(); await until('съобщението', () => /не може да покаже/.test(P("$('#toasts').textContent"))); ok(await colour() === 'синьо', await colour()); ok(P('ppOnline') === true, 'прозорецът е наред');
+    });
+    await test('Стъпка 6: черно', async () => { await GO(); await alone(''); ok(await colour() === 'черно', await colour()); });
+    await test('Панелът „Екрани“ показва какво има в прозореца', async () => { P("go(0, 0)"); await alone('img'); await P('scrPoll()'); ok(/data:image/.test(P("$('#screens .pic').style.backgroundImage")), 'картинка'); ok(/Red/.test(P("$('#screens').textContent")), P("$('#screens').textContent")); });
+    await test('Затворен по време на сценката: тревога; отворен пак – картината се връща', async () => {
+      B.src = 'about:blank'; await until('тревогата', () => /ПРОЗОРЕЦЪТ С КАРТИНИТЕ Е ЗАТВОРЕН/.test(P('alarmText()'))); openB(); await until('картината', () => top_() && top_().querySelector('img')); ok(P('alarmText()') === '', 'тревогата изчезва');
+    });
+    await test('СТОП до началото: екранът е черен', async () => { P('rewindShow()'); await until('черно', () => lays().length === 1 && !top_().firstElementChild); });
+    out.push('  видеото тръгна ' + Math.round(lag) + ' ms след GO');
+  } catch (e) { out.push('✗ пробата не стигна докрай: ' + e.message); }
+  console.log(out.join('\n')); const bad = out.filter(x => x[0] === '✗').length, pre = document.createElement('pre'); pre.id = 'testResult'; pre.textContent = out.join('\n') + '\nRESULT: ' + (bad ? 'FAIL' : 'PASS') + ' ' + out.filter(x => x[0] === '✓').length;
+  A.remove(); B.remove(); document.body.append(pre); fetch('http://127.0.0.1:' + HOLD + '/ready?wall', { mode: 'no-cors' });
+})();
+</script></body></html>

@@ -3008,6 +3008,122 @@
     } finally { window.__ppMock = m0; closeModal(); }
   });
 
+  /* ---------- собственият екран (own-wall.js, 29.12.2026) – истинският прозорец е в tests/wall_test.html ---------- */
+  const OWN_FILES = [{ path: 'Картина X.png', type: 'image', size: 5, mtime: 7 }, { path: 'Стари/картина x.jpg', type: 'image', size: 5, mtime: 3 }, { path: 'Филм 1.mp4', type: 'video', size: 5, mtime: 9 }, { path: 'Лошо.mov', type: 'video', size: 5, mtime: 9 }];
+  async function withOwn(fn, { files = OWN_FILES, choose = true } = {}) {
+    const f0 = window.fetch, on0 = ppOnline, o0 = window.open, log = [], W = { open: true, uuid: '', name: '', kind: '', loop: false, playing: false, full: true, t: 0 }, srvs = [], puts = [], opened = []; let list = files.slice(), free = 60e9;
+    const st = () => ({ uuid: W.uuid, name: W.name, kind: W.kind, is_playing: W.playing, time: W.t, duration: W.kind === 'video' ? 12.5 : 0, full: W.full, w: 1920, h: 1080, pic: 'data:image/jpeg;base64,AAAA' });
+    wallCh.postMessage = m => {
+      log.push(m); if (!W.open) return;
+      if (m.cmd === 'show') Object.assign(W, { uuid: m.uuid, name: m.name, kind: m.kind, loop: m.loop, playing: m.kind === 'video', t: 0 });
+      if (m.cmd === 'clear') Object.assign(W, { uuid: '', name: '', kind: '', playing: false });
+      if (m.cmd === 'pause') W.playing = false; if (m.cmd === 'play') W.playing = true; if (m.cmd === 'seek') W.t = m.t;
+      onWallMsg({ to: 'console', type: 'done', id: m.id, state: st(), ...(W.error && m.cmd === 'show' ? { error: W.error } : {}) });
+    };
+    for (const f of files) filmInfo[f.path] = { mtime: f.mtime, len: 12.5, bad: f.path === 'Лошо.mov' };
+    window.open = (u, n) => { opened.push(u + ' ' + n); return W.blocked ? null : window; };
+    const mock = async (p, body, method) => { srvs.push({ p, body, method }); if (/screen-files/.test(p)) return list; if (p === '/api/disk') return { free }; if (/video-sound/.test(p) && method === 'GET') return { sound: /%D0%A4%D0%B8%D0%BB%D0%BC/.test(p) }; if (/video-sound$/.test(p.split('?')[0])) return { ok: true, path: 'Видеа/Филм 1.m4a' }; throw new Error('няма ' + p); };
+    window.fetch = async (u, o) => { const m = String(u).match(/\/api\/upload-screen\/([^?]+)/); if (!m) return f0(u, o); const p = decodeURIComponent(m[1]); puts.push(p); filmInfo[p] = { mtime: 1, len: /mp4$/.test(p) ? 3.2 : 0 }; list = [...list, { path: p, type: /mp4$/.test(p) ? 'video' : 'image', size: 1, mtime: 1 }]; return new Response(JSON.stringify({ ok: true, path: p, how: 'new' })); };
+    window.__srvMock = mock; for (const k in vidSnd) delete vidSnd[k];
+    try { if (choose) { await setOut('own'); await flush(); } ppCalls = []; await fn({ log, W, srvs, puts, opened, cmds: () => log.filter(m => m.cmd !== 'ask').map(m => m.cmd + (m.name ? ' ' + m.name : m.t != null ? ' ' + m.t : '')).join() }); }
+    finally { delete wallCh.postMessage; window.open = o0; window.fetch = f0; window.__srvMock = null; closeModal(); wallWait.clear(); screenFiles = null; wallState = null; wallMiss = 0; scrData = null; scrErr = ''; ppOnline = on0; for (const o of [vidSnd, filmInfo]) for (const k in o) delete o[k]; $$('[data-k="from-disk"]').forEach(x => x.remove()); setPrompterFocus(false); reset(); renderScreens(); }
+  }
+  const settleO = async () => { for (let i = 0; i < 12; i++) await flush(); };
+  const ownVideo = (cue, extra = {}) => { const it = newItem('pp', 0, layersOf('screen')[0].id); Object.assign(it, { action: 'media', playlist: 'own', playlistName: 'Екран', target: 'Филм 1.mp4', targetName: 'Филм 1', mediaType: 'video', loop: true, len: 12.5, duration: 0 }, extra); show.cues[cue].items = show.cues[cue].items.filter(i => i.type !== 'pp'); show.cues[cue].items.push(it); return it; };
+  test('Собствен екран: избира се в Настройки → Проект; стъпките говорят с прозореца, а ProPresenter не получава нищо', () => withOwn(async x => {
+    Object.assign(show.settings.pp, { pres: 'PR', look: 'LK', lookName: 'Сценка', stage: true, stageScreen: 'S1', stageLayout: 'L1' });
+    await openSettings('project'); const s = $('#modalBody [data-k="out"]'); eq([...s.options].map(o => o.value).join(), ',own'); eq(s.value, '');
+    ok(/Look за сценката|Зареждам|Няма връзка/.test($('#modalBody').textContent), 'с ProPresenter – неговите полета');
+    s.value = 'own'; s.dispatchEvent(new Event('change')); await settleO(); eq(show.settings.pp.out, 'own'); ppCalls = [];
+    const t = $('#modalBody').textContent; ok($('#modalBody [data-k="own-open"]') && $('#modalBody [data-k="fit"]') && /Преливане/.test(t), t); ok(!/Look за сценката/.test(t), 'полетата на ProPresenter ги няма: ' + t);
+    $('#modalBody [data-k="own-open"]').click(); eq(x.opened.join().split('&')[0].split(' ')[0].replace(/&.*/, ''), '/wall.html?test'); closeModal();
+    pick(0); GO(); await settleO(); const m = x.log.find(m => m.cmd === 'show'); ok(m, 'картината отиде в прозореца'); ok(!/Look|само с ProPresenter/.test($('#toasts').textContent), 'и без излишни съобщения: ' + $('#toasts').textContent);
+    ok(/^\/screen\/%D0%9A.*X\.png\?v=7/.test(m.url), 'по името, по-новият файл: ' + m.url); eq([m.kind, m.uuid, m.fade, m.fit].join(), 'image,X,0.6,'); ok(wallHas(item('pX')));
+    GO(); tick(7000); await settleO(); GO(); await settleO(); stopPressed(); tick(3000); rewindShow(); await settleO();
+    eq(ppCalls.join(), '', 'ProPresenter: нито картини, нито Look, слайдове или съобщения'); ok(/clear/.test(x.cmds()), 'в началото – черно: ' + x.cmds());
+  }, { choose: false }));
+  test('Собствен екран: сменя се само преди началото; обратно към ProPresenter – казва кои блокове не са от него', () => withOwn(async x => {
+    pick(0); GO(); await setOut(''); eq(show.settings.pp.out, 'own', 'върви – не се сменя'); ok(/върви/.test($('#toasts').textContent)); await openSettings('project'); ok($('#modalBody [data-k="out"]').disabled); closeModal();
+    stopPressed(); stopPressed(); tick(200); rewindShow(); await settleO(); ownVideo(1); await setOut(''); eq(show.settings.pp.out, '');
+    ok(readiness().some(r => /Не е от ProPresenter.*Филм 1/.test(r.what)), JSON.stringify(readiness().map(r => r.what))); ok(ppCalls.every(p => !/trigger|clear/.test(p)), 'смяната не пуска нищо: ' + ppCalls);
+    await ppCommandNow(item('pX')); ok(ppCalls.includes('v1/media/playlist/PL/X/trigger'), 'пак говори с ProPresenter');
+  }));
+  test('Собствен екран: затворен – тревога, „Отвори“ и червена значка; отворен пак – картината се връща сама', () => withOwn(async x => {
+    ok($('#btnWall') && !$('#btnWall').classList.contains('hidden'), 'бутон „Картини“ горе'); eq(ppOnline, true); ok(/Картини ВКЛ/.test($('#ppPill').textContent), $('#ppPill').textContent);
+    eq(preflightRows().find(r => r.what === 'Стена').st, 'ok'); x.W.full = false; await ownPoll(); const r0 = preflightRows().find(r => r.what === 'Стена'); eq(r0.st, 'warn'); ok(/натисни F/.test(r0.txt), r0.txt); x.W.full = true;
+    pick(0); GO(); await settleO(); x.log.length = 0;
+    x.W.open = false; const one = ownPoll(); tick(1600); await one; eq(ppOnline, true, 'едно изпуснато – още не'); const two = ownPoll(); tick(1600); await two; eq(ppOnline, false);
+    ok(/ПРОЗОРЕЦЪТ С КАРТИНИТЕ Е ЗАТВОРЕН – звукът продължава/.test($('#alarm').textContent), $('#alarm').textContent); ok(/затворен прозорец/.test($('#ppPill').textContent)); ok(pbOf('mA'), 'звукът върви');
+    $('#ppPill').click(); eq(x.opened.length, 1, 'клик на червената значка го отваря'); ok(show.settings.pp.enabled, 'и не изключва картините');
+    ok(!/не се отвори/.test($('#toasts').textContent)); x.W.blocked = true; openWall(); ok(/не се отвори/.test($('#toasts').textContent), 'блокиран прозорец – казва го'); x.W.blocked = false;
+    x.W.open = true; x.log.length = 0; onWallMsg({ to: 'console', type: 'hello' }); await settleO(); eq(x.cmds(), 'show Картина X', 'връща картината'); eq($('#alarm').textContent, '');
+    onWallMsg({ to: 'console', type: 'bye' }); eq(ppOnline, false, 'затваряне – веднага');
+  }));
+  test('Собствен екран: избирачът дава файловете от „Екран“; „Нов файл…“ пита и копира там; ⌘Z връща', () => withOwn(async x => {
+    selectCue(0); sel.item = 'pX'; renderAll(); await settleO(); const s = $('#insp [data-k="target"]'); eq([...s.options].map(o => o.value).join(), OWN_FILES.map(f => f.path).join()); eq(s.value, 'Картина X.png', 'намерен по името');
+    ok([...$('#insp select').options].filter(o => o.disabled).length === 4, 'слайдовете са само с ProPresenter');
+    s.value = 'Филм 1.mp4'; s.dispatchEvent(new Event('change')); await settleO(); let it = item('pX'); eq([it.playlist, it.target, it.targetName, it.mediaType, it.len, it.loop].join(), 'own,Филм 1.mp4,Филм 1,video,12.5,true');
+    sel.item = 'pX'; renderAll(); await settleO(); $('#insp [data-k="own-new"]').click(); const inp = $('[data-k="from-disk"]'); ok(/\.png/.test(inp.accept) && /\.mp4/.test(inp.accept) && !/mp3/.test(inp.accept), inp.accept);
+    Object.defineProperty(inp, 'files', { value: [aFile('Звезда.png', 4e6)] }); inp.dispatchEvent(new Event('change')); await settleO(); ok(/копие в „Екран“/.test($('#modalBody').textContent), $('#modalBody').textContent); eq(x.puts.length, 0, 'първо пита');
+    $('[data-k="copy-ok"]').click(); await settleO(); eq(x.puts.join(), 'Звезда.png'); it = item('pX'); eq([it.target, it.mediaType, it.loop].join(), 'Звезда.png,image,'); undo(); eq(item('pX').target, 'Филм 1.mp4');
+    const l = await copyScreen([aFile('песен.mp3')]); eq(l.length, 0); ok(!modalOpen(), 'звук не става за екрана');
+  }));
+  test('Собствен екран: файлове от Finder върху екранния ред – нови блокове; върху блок – сменят го; с ProPresenter редът не ги приема', () => withOwn(async x => {
+    const L = layersOf('screen')[0], over = () => { const tr = $$('#timeline .track').find(t => t.closest('[data-layer="' + L.id + '"]') || (t.parentNode.dataset || {}).layer === L.id) || $$('#timeline .trow .track').at(-1), e = new Event('dragover', { bubbles: true, cancelable: true }); e.dataTransfer = { types: ['Files'] }; tr.dispatchEvent(e); return e.defaultPrevented; };
+    selectCue(2); renderAll(); const cue = show.cues[2], n = cue.items.length, p = dropFiles([aFile('А.png'), aFile('Б.mp4')], L, cue, 1, null); await settleO(); $('[data-k="copy-ok"]').click(); await p; await settleO();
+    const now = show.cues[2].items.slice(n); eq(now.map(i => i.type + ' ' + i.target + ' ' + i.start).join(), 'pp А.png 1,pp Б.mp4 6'); eq(now[1].len, 3.2);
+    const q = dropFiles([aFile('В.png')], L, show.cues[2], 1, { dataset: { id: now[0].id } }); await settleO(); $('[data-k="copy-ok"]').click(); await q; eq(show.cues[2].items.length, n + 2); eq(findItem(now[0].id).target, 'В.png');
+    eq(layersOf('screen').length > 0 && over(), true, 'приема ги'); await setOut(''); eq(over(), false, 'ProPresenter – не');
+  }));
+  test('Собствен екран: видеото е без звук, докато не избереш „от пулта“ – тогава звучи точно с картината', () => withOwn(async x => {
+    const it = ownVideo(0); selectCue(0); sel.item = it.id; renderAll(); await settleO(); const s = () => $('#insp [data-k="snd-src"]'); eq([...s().options].map(o => o.value).join(), 'none,pult'); eq(s().value, 'none'); ok(!/ProPresenter/.test($('#insp').textContent), 'нищо за ProPresenter: ' + $('#insp').textContent);
+    ok(x.srvs.some(c => /video-sound\?.*file=%D0%A4/.test(c.p)), 'пита за файла от проекта'); ok(!vidLoud(it), 'не звучи от другаде'); const row = () => preflightRows().find(r => r.what === 'Звук на видео'); ok(row() && /не се чува/.test(row().txt), JSON.stringify(row()));
+    s().value = 'pult'; s().dispatchEvent(new Event('change')); for (let k = 0; k < 60 && !findItem(it.id).snd; k++) { await (await fetch('/api/version')).text(); await flush(); } const c = x.srvs.find(c => c.method === 'POST'); eq(c && c.body.file, 'Филм 1.mp4'); const j = findItem(it.id); eq(j.snd, 'Видеа/Филм 1.m4a'); ok(sndPult(j));
+    ok(!/Спри звука|ProPresenter/.test($('#toasts').textContent), $('#toasts').textContent); eq(row().txt, '„Филм 1“ – от пулта'); eq(vidLag(), VID_LAG_OWN); setVidSnd(j, 'none'); ok(!sndPult(findItem(it.id))); ok(!(show.settings.pp.silent || []).length, 'списъкът за ProPresenter не се пипа');
+    show.settings.pp.out = ''; eq(vidLag(), VID_LAG); show.settings.pp.out = 'own';
+  }));
+  test('Собствен екран: видео от избрана секунда, ПАУЗА, СТОП и цикъл – с прозореца, без питане за Loop', () => withOwn(async x => {
+    const it = ownVideo(1, { loop: false, duration: 12.5 }); pick(1); GO(); await settleO(); eq(x.cmds(), 'show Филм 1'); eq(x.log.find(m => m.cmd === 'show').loop, false);
+    pauseShow(); await settleO(); ok(/pause$/.test(x.cmds()), x.cmds()); togglePause(); await settleO(); ok(/play$/.test(x.cmds()), x.cmds());
+    x.log.length = 0; await ppVideoAt(it, () => 5); eq(x.cmds(), 'seek 5', 'вече върви – само се мести'); stopPressed(); await settleO(); ok(/pause/.test(x.cmds()), 'СТОП го спира');
+    stopPressed(); tick(300); rewindShow(); await settleO(); x.log.length = 0; const lp = ownVideo(2); lp.id = 'lp'; loopSeen[lp.target] = false; pick(2); GO(); await settleO(); x.W.playing = false; tick(20000); await settleO(); eq(x.cmds(), 'show Филм 1', 'не го пуска пак – прозорецът сам го повтаря'); eq(loopBad().length, 0);
+  }));
+  test('Собствен екран: липсващ и счупен файл се виждат предварително; при GO го казва, а прозорецът си остава „наред“', () => withOwn(async x => {
+    const a = readiness().filter(r => r.kind === 'pp').map(r => r.what).join('|'); ok(/Липсва в проекта: Картина Y/.test(a), a); ok(!/Картина X/.test(a), 'тази я има: ' + a);
+    Object.assign(ownVideo(3), { target: 'Лошо.mov', targetName: 'Лошо' }); ok(readiness().some(r => /Не може да се покаже.*Лошо/.test(r.what))); selectCue(3); sel.item = show.cues[3].items.at(-1).id; renderAll(); await settleO(); ok(/ProRes/.test($('#insp').textContent));
+    $('#toasts').innerHTML = ''; await ppCommandNow(item('pY')); ok(/„Картина Y“ го няма в папката „Екран“/.test($('#toasts').textContent), $('#toasts').textContent); eq(ppOnline, true);
+    $('#toasts').innerHTML = ''; x.W.error = 'format'; await ppCommandNow(item('pX')); ok(/не може да покаже файла/.test($('#toasts').textContent)); eq(ppOnline, true); eq(wallShown, null, 'не се брои за показано'); x.W.error = '';
+    $('#toasts').innerHTML = ''; await ppCommandNow({ type: 'pp', action: 'slide', pres: 'P', index: 1 }); ok(/само с ProPresenter/.test($('#toasts').textContent)); eq(ppOnline, true);
+  }));
+  test('Дълъг плейлист: ProPresenter го дава по 100, Screens – целия наведнъж; картините са по веднъж', async () => {
+    const m0 = window.__ppMock, all = n => Array.from({ length: n }, (_, i) => ({ id: { uuid: 'u' + i, name: 'К' + i }, type: 'image' })); let asked = 0;
+    try {
+      for (const paged of [true, false]) for (const n of [0, 7, 100, 250]) {
+        for (const k in ppCache) delete ppCache[k]; asked = 0;
+        window.__ppMock = async p => { asked++; const at = +(p.split('start=')[1] || 0); return { items: paged ? all(n).slice(at, at + 100) : all(n) }; };
+        const l = await ppMediaItems('PL'); eq(l.length, n, (paged ? 'по 100' : 'наведнъж') + ' ' + n); eq(new Set(l.map(m => m.id.uuid)).size, n); eq(asked, paged ? (n === 100 ? 2 : Math.floor(n / 100) + 1) : n === 100 ? 2 : 1, 'заявки за ' + n);
+      }
+    } finally { window.__ppMock = m0; for (const k in ppCache) delete ppCache[k]; }
+  });
+  test('Стена: пише коя програма отговаря – ProPresenter или Screens', async () => {
+    const a0 = ppApp, on0 = ppOnline;
+    try {
+      eq(ppShort(), 'ProPres'); ppWho({ name: 'hall-mac', host_description: 'ProPresenter 21.4' }); eq(ppApp, 'ProPresenter'); ppWho({}); eq(ppApp, 'ProPresenter'); ppWho(null); eq(ppApp, 'ProPresenter', 'непознат отговор – както досега');
+      ppWho({ name: 'Светлина - Екрани', host_description: 'Screens' }); eq(ppApp + '|' + ppShort(), 'Светлина - Екрани|Екрани'); ppWho({ name: 'Screens', host_description: 'Screens' }); eq(ppShort(), 'Screens');
+      window.__ppMock = p => { ppCalls.push(p); return Promise.reject(new Error('спрян')); }; $('#toasts').innerHTML = ''; await ppCommandNow(item('pX')); ok(/^Screens: спрян/.test($('#toasts').textContent.trim()), $('#toasts').textContent);
+    } finally { window.__ppMock = p => { ppCalls.push(p); return Promise.resolve({}); }; ppApp = a0; ppOnline = on0; $('#toasts').innerHTML = ''; }
+  });
+  test('Собствен екран: следващите картини се зареждат отрано; панелът „Екрани“ показва прозореца', () => withOwn(async x => {
+    ownVideo(1); pick(0); x.log.length = 0; await ownPoll(); eq(x.log[0].next.map(n => n.kind).join(), 'image,video'); GO(); await settleO(); x.log.length = 0; await scrPoll(); ok(x.log[0].pic, 'иска и снимка');
+    ok(/Прозорец с картините/.test($('#screens').textContent) && /Картина X/.test($('#screens').textContent), $('#screens').textContent); ok(/data:image/.test($('#screens .pic').style.backgroundImage)); ok(!x.srvs.some(c => c.p === '/api/screens'), 'ProPresenter не се чете');
+    x.W.open = false; for (let i = 0; i < 2; i++) { const p = scrPoll(); tick(1600); await p; } ok(/затворен/.test($('#screens').textContent)); $('#screens .note button').click(); eq(x.opened.length, 1, '„Отвори“ в панела');
+  }));
+  test('Собствен екран: клавишите от прозореца управляват пулта; чуждите не', () => withOwn(async x => {
+    pick(0); onWallMsg({ to: 'console', type: 'key', on: 'друг', key: 'Enter', code: 'Enter' }); eq(live.cue, -1); onWallMsg({ to: 'console', type: 'key', on: INST, key: 'Enter', code: 'Enter' }); eq(live.cue, 0);
+    onWallMsg({ to: 'console', type: 'focus', on: true }); ok(document.body.classList.contains('pfocus')); onWallMsg({ to: 'console', type: 'bye' }); ok(!document.body.classList.contains('pfocus'));
+    const src = await (await fetch('/wall.html')).text(); ok(/has\('test'\) \? 'scenka-wall-test' : 'scenka-wall'/.test(src), 'пробният прозорец е на друг канал'); ok(/m?uted = true/.test(src), 'видеото е без звук');
+  }));
+
   test('Пускане: „Започни“ преди настройките – изходът и „Общо“ се слагат след зареждането', async () => {
     const f0 = window.fetch, a0 = applyOutput, l0 = applyLevels, P0 = PROJECT, r0 = showRev, title = document.title; let out = 0, lev = 0;
     const J = (o, h) => Promise.resolve(new Response(JSON.stringify(o), { headers: h || {} }));

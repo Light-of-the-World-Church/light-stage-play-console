@@ -26,6 +26,7 @@
   <nav class="menu-btns">
     <button id="btnProjects" class="ghost edit-only" title="New project, copy, switch">Projects</button>
     <button id="btnPrompter" class="ghost" title="The prompter for the children (new window)">Prompter</button>
+    <button id="btnWall" class="ghost hidden" title="The window with the pictures of the play – for the hall’s screen">Pictures</button>
     <button id="btnMedia" class="ghost edit-only" title="The project’s audio files">Files</button>
     <button id="btnSettings" class="ghost" title="Sound, ProPresenter, versions">Settings</button>
     <button id="btnTour" class="ghost" title="Tour: getting started or what’s new">Tour</button>
@@ -96,7 +97,7 @@
       <span class="add-group edit-only" title="Add a block – in the selected layer if it is of this kind">
         <button class="xs" data-add="audio" title="Sound – music, voice or effect">♪<span class="t"> Sound</span></button>
         <button class="xs" data-add="fade" title="Stop – the layer’s sound fades out; with a screen selected – the wall is cleared">↘<span class="t"> Stop</span></button>
-        <button class="xs" data-add="screen" title="Picture or video on the wall (ProPresenter)">▭<span class="t"> Screen</span></button>
+        <button class="xs" data-add="screen" title="Picture or video on the wall">▭<span class="t"> Screen</span></button>
         <button class="xs" data-add="text" title="Line for the prompter">T<span class="t"> Line</span></button>
         <button class="xs" id="btnAddLayer" title="New layer: sound, screen or text">+<span class="t"> Layer</span></button>
       </span>
@@ -140,6 +141,7 @@
 <script src="js/audio.js"></script>
 <script src="js/transport.js"></script>
 <script src="js/propresenter.js"></script>
+<script src="js/own-wall.js"></script>
 <script src="js/prompter-sync.js"></script>
 <script src="js/ui-list.js"></script>
 <script src="js/ui-live.js"></script>

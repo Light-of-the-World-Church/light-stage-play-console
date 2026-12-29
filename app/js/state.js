@@ -100,6 +100,7 @@ async function load() {
   document.title = pageTitle(PROJECT || show.title);
   const st = $('#startTitle'); if (st) st.textContent = PROJECT || show.title;
   await loadMedia();
+  if (ownOut()) await loadScreenFiles();
   renderAll();
   if (ctx) { applyLevels(); applyOutput(); }      // „Започни“, натиснато преди настройките да са дошли: изходът и „Общо“ пак
 }
@@ -108,7 +109,7 @@ function normalize() {
   const oldAuto = !!(show.settings && show.settings.autoAdvance);   // стария общ ключ „авто →“ (до 19.12.2026)
   show.title ||= PROJECT || tx('Play');
   show.settings = Object.assign(d, show.settings || {});
-  show.settings.pp = Object.assign({ enabled: false, stage: false, pres: '', presName: '', look: '', lookName: '', lookEnd: '', lookEndName: '', stageScreen: '', stageScreenName: '', stageLayout: '', stageLayoutName: '' }, show.settings.pp || {});
+  show.settings.pp = Object.assign({ enabled: false, out: '', stage: false, pres: '', presName: '', look: '', lookName: '', lookEnd: '', lookEndName: '', stageScreen: '', stageScreenName: '', stageLayout: '', stageLayoutName: '' }, show.settings.pp || {});
   show.cues ||= [];
   if (!show.levels || typeof show.levels !== 'object' || Array.isArray(show.levels)) show.levels = {};
   const levels = show.levels;
@@ -587,6 +588,10 @@ function readiness() {
       }
       if (sndPult(it) && !media.some(m => m.path === it.snd)) add('rec', tx('The video’s sound is missing: ') + itemTitle(it));
       if (it.type === 'pp' && layerOn(layerOf(it)) && ((it.action === 'media' && !it.target) || (it.action === 'slide' && !it.pres))) add('pp', tx('No picture chosen: ') + (it.hint || ppLabel(it)));
+      else if (it.type === 'pp' && it.action === 'media' && layerOn(layerOf(it))) {
+        if (ownOut()) { const f = ownFile(it); if (screenFiles && !f) add('pp', tx('Missing from the project: ') + ppLabel(it)); else if (badFilm(f)) add('pp', tx('Cannot be shown: ') + ppLabel(it)); }
+        else if (it.playlist === OWN) add('pp', tx('Not from ProPresenter – choose it again: ') + ppLabel(it));
+      }
     }
     const where = cueNum(ci) + '. ' + c.name;
     if (c.end === 'goto' && !show.cues.some(x => x.id === c.endTarget)) out.push({ ci, id: null, kind: 'end', what: tx('At the end “to cue…”, but no cue is chosen'), where });

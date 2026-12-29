@@ -5,8 +5,9 @@
    и избирачите на картини/слайдове в панела „Свойства“.
    ===================================================================== */
 
-/* Ниско ниво: заявка към ProPresenter. В тестов режим – подменя се от тестовете. */
-async function pp(path, opts) {
+/* Ниско ниво: заявка към ProPresenter (или към собствения екран – own-wall.js; it – блокът, за който е). В тестов режим – подменя се от тестовете. */
+async function pp(path, opts, it) {
+  if (ownOut()) return ownApi(path, opts, it);                 // картините са в прозорец на пулта
   if (TEST && !window.__ppMock) throw new Error(tx('ProPresenter is off in test mode'));
   if (TEST) return window.__ppMock(path, opts);
   const r = await fetch('/pp/' + path, opts);
@@ -31,15 +32,15 @@ function ppPaths(it) {
   return paths;
 }
 async function ppCommandNow(it) {
-  if (!show.settings.pp.enabled) { logLive(tx('ProPresenter is off – skipped: ') + ppLabel(it)); return; }
+  if (!show.settings.pp.enabled) { logLive((ownOut() ? tx('The pictures are off – skipped: ') : tx('ProPresenter is off – skipped: ')) + ppLabel(it)); return; }
   const paths = ppPaths(it);
   if (!paths.length) { toast(tx('Screen: nothing chosen to show'), true); return; }
   try {
-    for (const p of paths) await pp(p);
+    for (const p of paths) await pp(p, undefined, it);
     if (PP_STATE.includes(it.action)) { wallShown = { key: wallKey(it), epoch: ppEpoch, it: it.action === 'media' ? it : null, layer: it.action === 'media' ? it.layer : '', t0: performance.now(), vid: it.action === 'media' && it.mediaType === 'video' && !ppLoops(it) ? it : null }; loopWatch(it); }     // стената го прие
     setPP(true); logLive(tx('Screen: ') + ppLabel(it));
   }
-  catch (e) { setPP(false); toast('ProPresenter: ' + e.message, true); }
+  catch (e) { if (!e.file) setPP(false); toast((ownOut() ? tx('Screen: ') : ppApp + ': ') + e.message, true); }      // e.file – виновен е файлът, прозорецът е наред
 }
 /* ---------- видео от избрана секунда ----------
    ProPresenter не може да пусне видео от средата: пуска се, чака се да тръгне и се мести (PUT …/time, секунди). Докато тръгне, минава и част от секундата –
@@ -120,7 +121,7 @@ async function ppPlaying() {                                  // { is_playing…
 }
 function loopWatch(it) {
   const tok = ++loopTok;                                      // нова картина на стената – старото следене спира
-  if (!ppLoops(it)) return;
+  if (!ppLoops(it) || ownOut()) return;                       // собственият екран го повтаря сам
   const on = () => tok === loopTok && show.settings.pp.enabled;
   setTimeout(async () => {
     const a = on() && await ppPlaying();
@@ -139,7 +140,7 @@ function loopWatch(it) {
     }, Math.max(0.5, len - LOOP_FIRST + LOOP_LATE) * 1000);
   }, LOOP_FIRST * 1000);
 }
-const loopBad = () => [...new Map(show.cues.flatMap(c => c.items).filter(i => ppLoops(i) && layerOn(layerOf(i)) && loopSeen[i.target] === false).map(i => [i.target, i])).values()];
+const loopBad = () => ownOut() ? [] : [...new Map(show.cues.flatMap(c => c.items).filter(i => ppLoops(i) && layerOn(layerOf(i)) && loopSeen[i.target] === false).map(i => [i.target, i])).values()];
 function loopHelp() {
   const bad = loopBad();
   openModal(tx('Looping video'), h('div', null,
@@ -193,7 +194,7 @@ async function ppSlide(line) {                 // true – слайдът е п�
 function ppStage(line) {
   const p = show.settings.pp;
   if (line && !layerOn(layerOf(line))) line = null;            // скрит текстов слой
-  if (!p.enabled || (!p.stage && !p.pres)) return;
+  if (!p.enabled || ownOut() || (!p.stage && !p.pres)) return;
   return ppSerial(async () => {
     let done = false;
     if (p.pres) { try { done = await ppSlide(line); } catch (e) { toast(tx('Prompter on stage: ') + e.message, true); } }
@@ -234,7 +235,7 @@ async function lookBack() {
 /* Look за сценката – при първото GO; Look в края (избран или „както беше“) – когато сценката се върне в началото */
 function ppLook(which) {
   const p = show.settings.pp, end = which === 'end', id = end ? p.lookEnd : p.look, name = end ? p.lookEndName : p.lookName;
-  if (!p.enabled || !id) return;
+  if (!p.enabled || ownOut() || !id) return;
   if (!end) { lookWarned = false; delete ppCache['v1/presentation/' + p.pres]; }   // свежи слайдове за тази сценка
   return ppSerial(async () => {
     try {
@@ -248,7 +249,7 @@ function ppLook(which) {
 let layoutQueue = Promise.resolve();
 function ppLayout(which) {
   const p = show.settings.pp, screen = p.stageScreen, layout = p.stageLayout;
-  if (!p.enabled) return;
+  if (!p.enabled || ownOut()) return;
   return (layoutQueue = layoutQueue.then(async () => {
     try {
       if (which === 'end') {
@@ -281,7 +282,7 @@ async function ppWasCheck() {
 }
 function ppWasRow() {                          // като ppPromptRow
   const w = readWas();
-  if (!show.settings.pp.enabled || (!w.look && !w.layout)) { wasLeft = { at: 0, txt: '' }; return null; }
+  if (!show.settings.pp.enabled || ownOut() || (!w.look && !w.layout)) { wasLeft = { at: 0, txt: '' }; return null; }
   if (Date.now() - wasLeft.at > 5000) ppWasCheck();
   return wasLeft.txt ? ['warn', wasLeft.txt, tx('Restore'), ppBack] : null;
 }
@@ -311,7 +312,7 @@ async function ppPromptCheck() {
 }
 function ppPromptRow() {                       // [състояние, текст, бутон, действие] или null
   const p = show.settings.pp;
-  if (!p.enabled) return null;
+  if (!p.enabled || ownOut()) return null;
   if (!p.pres) return p.stage ? ['info', tx('the line – as a stage message (Stage Message)'), null, null] : null;
   const I = ppPromptInfo;
   if (!I || I.key !== promptKey() || Date.now() - I.at > 15000) ppPromptCheck();
@@ -402,9 +403,14 @@ function wallResync() {
   toast(tx('The wall is back – ') + (it.action === 'media' ? tx('showing again “') + ppLabel(it) + tx('”') : tx('clearing it, as it should be')), false);
   ppCommand(it);
 }
+/* Кой отговаря на адреса: ProPresenter или друга програма със същото API (Screens) – името ѝ се пише там, където се гледа дали има връзка */
+let ppApp = 'ProPresenter';
+const ppShort = () => ppApp === 'ProPresenter' ? 'ProPres' : ppApp.split(' - ').pop();
+function ppWho(v) { ppApp = v && v.name && v.host_description && !/^ProPresenter/i.test(v.host_description) ? v.name : 'ProPresenter'; }
 async function ppPoll() {
+  if (ownOut()) return ownPoll();
   if (TEST) return;
-  try { await pp('version'); setPP(true); } catch { setPP(false); }
+  try { ppWho(await pp('version')); setPP(true); } catch { setPP(false); }
 }
 
 /* ---------- избирачи в панела „Свойства“ ---------- */
@@ -421,6 +427,7 @@ function flattenPlaylists(arr, prefix = '') {
 }
 /* „Звук“ в Свойства на видео: от ProPresenter (без плъзгач – той не дава силата му) или от пулта (отделен файл, извлечен от видеото) */
 function vidSndSec(it) {
+  if (ownOut()) return ownSndSec(it);
   const on = sndPult(it), s = h('select', { 'data-k': 'snd-src', onchange: () => setVidSnd(it, s.value) }, h('option', { value: 'pp' }, tx('from ProPresenter')), h('option', { value: 'pult' }, tx('from the console')), h('option', { value: 'none' }, tx('no sound')));
   s.value = on ? 'pult' : sndNone(it) ? 'none' : 'pp';
   const sec = SEC(tx('Video sound'), F(tx('Plays','video'), s, tx('From the console – with a fader and mute, like the other sounds.\nRemembered for this video in this cue.')));
@@ -436,18 +443,29 @@ function vidSndSec(it) {
   sec.append(h('div', { class: 'note' }, tx('Turn this video’s sound off in ProPresenter – otherwise it is heard twice: right-click → Inspector → Audio.')));
   return sec;
 }
+/* Собственият екран е без звук: или го пуска пултът, или го няма */
+function ownSndSec(it) {
+  const on = sndPult(it), s = h('select', { 'data-k': 'snd-src', onchange: () => setVidSnd(it, s.value) }, h('option', { value: 'none' }, tx('no sound')), h('option', { value: 'pult' }, tx('from the console')));
+  s.value = on ? 'pult' : 'none';
+  if (!on && vidHasSnd(it.targetName) === false) return SEC(tx('Video sound'), hintLine(tx('This video has no sound – nothing to switch off.')));
+  const sec = SEC(tx('Video sound'), F(tx('Plays','video'), s, tx('From the console – with a fader and mute, like the other sounds.\nRemembered for this video in this cue.')));
+  if (on) sec.append(F(tx('File'), fileSelect(it, 'snd', VID_SND_DIR), tx('Extracted from the video – in “Аудио/Видеа” of the project')), F(tx('Level'), levelRow(it), tx('The level is for this sound in this cue')));
+  if (on && !it.snd) sec.append(h('button', { class: 'sm', onclick: () => pullVidSnd(it) }, tx('Extract from the video')));
+  return sec;
+}
 /* Има ли звук във видеото (сървърът гледа файла): true / false; null – не се знае (още пита, няма файл или старият сървър не може). Пита се веднъж. */
 const vidSnd = {};
 function vidHasSnd(name) {
   if (!name || (TEST && !window.__srvMock && !(name in vidSnd))) return null;
   if (!(name in vidSnd)) {
     vidSnd[name] = null;
-    srv('/api/video-sound?name=' + encodeURIComponent(name), null, 'GET').then(r => { if (typeof r.sound !== 'boolean') return; vidSnd[name] = r.sound; renderInspector(); renderLive(); }).catch(() => {});
+    const f = ownOut() ? ownFile({ targetName: name }) : null;
+    srv(f ? withP('/api/video-sound?name=' + encodeURIComponent(name) + '&file=' + encodeURIComponent(f.path)) : '/api/video-sound?name=' + encodeURIComponent(name), null, 'GET').then(r => { if (typeof r.sound !== 'boolean') return; vidSnd[name] = r.sound; renderInspector(); renderLive(); }).catch(() => {});
   }
   return vidSnd[name];
 }
 /* Видеата със звук в сценката (без скритите слоеве) – за „Преди началото“ */
-const vidWithSnd = () => [...new Map(show.cues.flatMap(c => c.items).filter(i => i.type === 'pp' && i.action === 'media' && i.mediaType === 'video' && layerOn(layerOf(i)) && (sndPult(i) || sndNone(i) || vidHasSnd(i.targetName))).map(i => [i.target, i])).values()];
+const vidWithSnd = () => [...new Map(show.cues.flatMap(c => c.items).filter(i => i.type === 'pp' && i.action === 'media' && i.mediaType === 'video' && layerOn(layerOf(i)) && (sndPult(i) || (sndNone(i) && !ownOut()) || vidHasSnd(i.targetName))).map(i => [i.target, i])).values()];
 /* Звучи от ProPresenter: видео със звук, което не е „от пулта“ или „без звук“ – ред без плъзгач в „Звучи сега“ */
 const vidLoud = it => isVid(it) && !sndPult(it) && !sndNone(it) && layerOn(layerOf(it)) && vidHasSnd(it.targetName) === true;
 function vidSndHelp() {
@@ -462,43 +480,44 @@ const VID_SND_DIR = 'Видеа';
 /* Избрано е видео със звук – казва го веднага (файлът се гледа за миг) */
 function vidSndTell(it) {
   const id = it.id, target = it.target, name = it.targetName; if (it.mediaType !== 'video' || !name) return;
-  const say = () => { const x = findItem(id); if (vidSnd[name] === true && x && x.target === target && vidLoud(x)) toast(tx('“') + name + tx('” has sound – heard from ProPresenter. See “Video sound” in Properties.'), false); };
+  const say = () => { const x = findItem(id); if (ownOut()) { if (vidSnd[name] === true && x && x.target === target && !sndPult(x)) toast(tx('“') + name + tx('” has sound. To hear it, choose “from the console” in “Video sound” in Properties.'), false); return; } if (vidSnd[name] === true && x && x.target === target && vidLoud(x)) toast(tx('“') + name + tx('” has sound – heard from ProPresenter. See “Video sound” in Properties.'), false); };
   if (vidHasSnd(name) != null) say(); else setTimeout(say, 1500);
 }
 function setVidSnd(it, how) {
   const on = how === 'pult';
   edit(() => {
-    if (!on) { const S = show.settings.pp, rest = (S.silent || []).filter(t => t !== it.target); S.silent = how === 'none' ? [...rest, it.target] : rest; }
+    if (!on && !ownOut()) { const S = show.settings.pp, rest = (S.silent || []).filter(t => t !== it.target); S.silent = how === 'none' ? [...rest, it.target] : rest; }
     if (on) { if (it.sndOf !== it.target) delete it.snd; it.sndOn = true; it.sndOf = it.target; } else delete it.sndOn;
   });
   if (on && !it.snd) return pullVidSnd(it);
-  if (on) toast(tx('Turn off the sound of “') + (it.targetName || tx('the video')) + tx('” in ProPresenter – otherwise it is heard twice.'), false);
+  if (on && !ownOut()) toast(tx('Turn off the sound of “') + (it.targetName || tx('the video')) + tx('” in ProPresenter – otherwise it is heard twice.'), false);
 }
 /* Сървърът намира видеото в папката на ProPresenter и прави от звука му файл в „Аудио/Видеа“ (видеото само се чете) */
 async function pullVidSnd(it) {
   const id = it.id, target = it.target;
   toast(tx('Extracting the sound of “') + (it.targetName || tx('the video')) + tx('”…'), false);
   try {
-    const j = await srv(withP('/api/video-sound'), { name: it.targetName || '' });
+    const f = ownOut() && ownFile(it), j = await srv(withP('/api/video-sound'), { name: it.targetName || '', ...(f ? { file: f.path } : {}) });
     await loadMedia();
     const x = findItem(id); if (!x || x.target !== target || !x.sndOn) return;
-    edit(() => { x.snd = j.path; }); toast(tx('The video’s sound now comes from the console. Turn it off in ProPresenter.'), false);
+    edit(() => { x.snd = j.path; }); toast(ownOut() ? tx('The video’s sound comes from the console.') : tx('The video’s sound now comes from the console. Turn it off in ProPresenter.'), false);
   } catch (e) {
     const x = findItem(id); if (x && !x.snd) edit(() => { delete x.sndOn; });
-    toast(serverInfo && serverInfo.old || /404/.test(e.message) ? tx('The server is old – open the console again from its icon and retry.') : tx('The sound stays in ProPresenter: ') + e.message, true);
+    toast(serverInfo && serverInfo.old || /404/.test(e.message) ? tx('The server is old – open the console again from its icon and retry.') : (ownOut() ? tx('No sound: ') : tx('The sound stays in ProPresenter: ')) + e.message, true);
   }
 }
 function renderPPInspector(box, it) {
-  const act = h('select', null, Object.entries(PP_ACTIONS).map(([k, v]) => h('option', { value: k }, v)));
+  const act = h('select', null, Object.entries(PP_ACTIONS).map(([k, v]) => h('option', { value: k, disabled: ownOut() && !OWN_ACTIONS.includes(k) }, k === 'media' && ownOut() ? tx('Picture / video') : v)));
   act.value = it.action || 'media';
   const video = it.action === 'media' && it.mediaType === 'video';
   const sec = SEC(video ? tx('Video') : tx('Picture'));
   if (!show.settings.pp.enabled) sec.append(h('div', { class: 'note warn' }, tx('The wall is off – commands are skipped.')));
   sec.append(F(tx('Action'), bind(act, it, 'action', 'text', () => renderInspector())));
   box.append(sec);
-  const pick = h('div'); sec.append(pick);
-  if (it.action === 'media') mediaPicker(pick, it);
-  if (it.action === 'slide') slidePicker(pick, it);
+  const pick = h('div', { class: 'media-pick' }); sec.append(pick);
+  if (it.action === 'media') ownOut() ? ownPicker(pick, it) : mediaPicker(pick, it);
+  if (ownOut() && !OWN_ACTIONS.includes(it.action)) sec.append(h('div', { class: 'note warn' }, tx('Only with ProPresenter – the console’s own window skips it.')));
+  else if (it.action === 'slide') slidePicker(pick, it);
   if (video) {
     const lp = h('input', { type: 'checkbox', 'data-k': 'loop', checked: ppLoops(it) });
     lp.addEventListener('change', () => edit(() => setLoop(it, lp.checked)));
@@ -507,22 +526,23 @@ function renderPPInspector(box, it) {
     if (ppLoops(it) && loopSeen[it.target] === false) sec.append(h('div', { class: 'note warn' }, tx('Stops at the end – not set to Loop in ProPresenter. '), h('button', { class: 'sm', onclick: loopHelp }, tx('How?'))));
   }
   if (it.action === 'media') sec.append(video && !ppLoops(it)
-    ? F(tx('Length'), secs(it, 'duration', 0, 1), tx('The video plays from ProPresenter.'))
+    ? F(tx('Length'), secs(it, 'duration', 0, 1), ownOut() ? tx('How long the video is') : tx('The video plays from ProPresenter.'))
     : h('div', null, F(tx('Stays on screen','time'), secs(it, 'duration', 0, 1), tx('With a time, the cue “finishes” when it runs out – like a video that plays once.')), hintLine(tx('0 = until something replaces it.'))));
   if (video) box.append(vidSndSec(it));
-  if (it.action === 'media' || it.action === 'slide') sec.append(F(tx('Description'), bind(h('input', { type: 'text', value: it.hint || '', placeholder: tx('e.g. House in Nazareth') }), it, 'hint'), tx('For you – shown when there is no connection to ProPresenter')));
+  if (it.action === 'media' || it.action === 'slide') sec.append(F(tx('Description'), bind(h('input', { type: 'text', value: it.hint || '', placeholder: tx('e.g. House in Nazareth') }), it, 'hint'), tx('For you – shown while no picture is chosen')));
 }
 async function ppMediaLists() { return flattenPlaylists(await ppGet('v1/media/playlists')); }
 async function ppMediaItems(uuid) {
   const items = [];
   for (let start = 0; start < 2000; start += 100) {      // ProPresenter връща по 100 наведнъж
     const part = ((await ppGet('v1/media/playlist/' + uuid + (start ? '?start=' + start : ''))) || {}).items || [];
+    if (start && part[0] && part[0].id.uuid === items[0].id.uuid) break;      // Screens дава целия списък всеки път
     items.push(...part);
-    if (part.length < 100) break;
+    if (part.length !== 100) break;
   }
   return items;
 }
-const mediaOpt = m => (m.type === 'video' ? '▶ ' : '▭ ') + m.id.name + (m.duration ? '  (' + fmtClock(m.duration) + ')' : '');
+const mediaOpt = m => (m.type === 'video' ? '▶ ' : '▭ ') + (m.label || m.id.name) + (m.duration ? '  (' + fmtClock(m.duration) + ')' : '');
 async function mediaPicker(box, it) {
   box.append(h('div', { class: 'dim' }, tx('Loading from ProPresenter…')));
   try {

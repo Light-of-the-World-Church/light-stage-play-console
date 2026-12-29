@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
+import wave
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote
@@ -622,6 +623,49 @@ class MigrationTest(unittest.TestCase):
             self.assertEqual(server.read_json(os.path.join(server.PROJECTS, name, server.SHOW_FILE))["cues"], [])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class OwnScreenTest(Base):
+    """Собственият екран: картините и видеата от „Екран“ на проекта."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.dir = os.path.join(server.PROJECTS, server.current_project_name(), "Екран")
+        os.makedirs(os.path.join(cls.dir, "Нови", ".кеш"), exist_ok=True)
+        for n in ("Б.PNG", "а 100%.mp4", "бележки.txt", ".скрит.png", "Нови/в.jpg", "Нови/.кеш/г.jpg"):
+            with open(os.path.join(cls.dir, n), "wb") as f:
+                f.write(n.encode() * 10)
+
+    def test_1_only_pictures_and_videos_are_listed_and_served(self):
+        r, l = self.jreq("GET", "/api/screen-files")
+        self.assertEqual([(x["path"], x["type"]) for x in l], [("а 100%.mp4", "video"), ("Б.PNG", "image"), ("Нови/в.jpg", "image")])
+        self.assertTrue(all(x["size"] > 0 and x["mtime"] > 0 for x in l))
+        r, d = self.req("GET", "/screen/" + quote("а 100%.mp4") + "?v=1", headers={"Range": "bytes=2-5"})
+        self.assertEqual((r.status, r.getheader("Content-Type"), len(d)), (206, "video/mp4", 4))
+        for bad in ("бележки.txt", "../сценарий.json", "няма.png"):
+            self.assertEqual(self.req("GET", "/screen/" + quote(bad))[0].status, 404, bad)
+
+    def test_2_new_files_never_overwrite(self):
+        put = lambda n, d: self.jreq("PUT", "/api/upload-screen/" + quote(n), d)      # noqa: E731
+        self.assertEqual(put("звезда.png", b"1" * 50)[1], {"ok": True, "path": "звезда.png", "how": "new"})
+        self.assertEqual(put("друго.png", b"1" * 50)[1]["how"], "same")
+        self.assertEqual(put("звезда.png", b"2" * 50)[1]["path"], "звезда 2.png")
+        r, j = put("песен.mp3", b"1")
+        self.assertEqual((r.status, j["error"]), (400, "само картини и видеа"))
+        self.assertEqual(self.req("PUT", "/api/upload-screen/" + quote("../вън.png"), b"1")[0].status, 400)
+        self.assertEqual(self.req("PUT", "/api/upload/" + quote("Гласове/к.png"), b"1")[0].status, 400, "в „Аудио“ – само звук")
+
+    def test_3_the_sound_of_a_video_in_the_project(self):
+        w = wave.open(os.path.join(self.tmp, "з.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes(b"\x00\x10" * 44100); w.close()
+        subprocess.run(["afconvert", "-f", "mp4f", "-d", "aac", os.path.join(self.tmp, "з.wav"), os.path.join(self.dir, "Нови", "Филм.mp4")], check=True)
+        q = lambda f: self.jreq("GET", "/api/video-sound?name=x&file=" + quote(f))[1]["sound"]       # noqa: E731
+        self.assertIs(q("Нови/Филм.mp4"), True)
+        self.assertIs(q("а 100%.mp4"), False)
+        self.assertIsNone(q("../../../няма.mp4"))
+        self.assertEqual(self.jreq("POST", "/api/video-sound", {"name": "x", "file": "Нови/Филм.mp4"})[1]["path"], "Видеа/Филм.m4a")
+        r, j = self.jreq("POST", "/api/video-sound", {"name": "Филм", "file": "няма.mp4"})
+        self.assertEqual(r.status, 422)
+        self.assertIn("папката „Екран“", j["error"])
 
 
 class ScreensTest(Base):

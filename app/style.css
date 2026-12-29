@@ -687,6 +687,7 @@ button.go.ready:not(:disabled) { box-shadow: 0 0 0 3px var(--go-hi); }
 #insp details.more > summary::before { content: '▸ '; } #insp details.more[open] > summary::before { content: '▾ '; }
 #insp .insp-head { position: sticky; top: -8px; z-index: 2; background: var(--panel); padding-top: 8px; border-bottom: 1px solid var(--line); margin-bottom: 2px; align-items: flex-start; }
 #insp .insp-t { min-width: 0; }
+#insp .media-pick { margin-bottom: 9px; }
 #insp .insp-sub { font-size: 11.5px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #insp .insp-head + .sec { border-top: 0; }
 #insp > .btns:last-child { position: sticky; bottom: -20px; background: var(--panel); padding: 8px 0 14px; border-top: 1px solid var(--line); margin-top: 8px; }

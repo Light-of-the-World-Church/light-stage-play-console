@@ -181,7 +181,7 @@
  },
  {
   "file": "app/js/core.js",
-  "old": "tx('Screen – pictures and videos on the wall (ProPresenter)')",
+  "old": "tx('Screen – pictures and videos on the wall')",
   "new": "'Екран – картини и фонове в ProPresenter'",
   "why": "речник: „фон“ (цяла дума)"
  },

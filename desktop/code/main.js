@@ -133,10 +133,11 @@ async function onNoPage(text) {
   if (r.response !== 0) return app.quit();
   await open_();
 }
-/* Прозорци от пулта: само екранът-суфльор. Всичко друго не се отваря. */
+/* Прозорци от пулта: екранът-суфльор и собственият екран за картините. Всичко друго не се отваря. */
+const WINDOWS = { '/prompter.html': () => tx('Prompter'), '/wall.html': () => tx('Pictures') };
 app.on('web-contents-created', (e, wc) => {
-  wc.setWindowOpenHandler(({ url }) => own(url) && new URL(url).pathname === '/prompter.html'
-    ? { action: 'allow', overrideBrowserWindowOptions: { title: tx('Prompter'), backgroundColor: '#000000', show: !HIDDEN, webPreferences: WEB } } : { action: 'deny' });
+  wc.setWindowOpenHandler(({ url }) => own(url) && WINDOWS[new URL(url).pathname]
+    ? { action: 'allow', overrideBrowserWindowOptions: { title: WINDOWS[new URL(url).pathname](), backgroundColor: '#000000', show: !HIDDEN, webPreferences: WEB } } : { action: 'deny' });
   wc.on('context-menu', (ev, p) => {
     if (!p.isEditable && !p.selectionText) return;
     Menu.buildFromTemplate([...(p.isEditable ? [{ role: 'cut', label: tx('Cut') }] : []), { role: 'copy', label: tx('Copy') }, ...(p.isEditable ? [{ role: 'paste', label: tx('Paste') }] : [])]).popup();

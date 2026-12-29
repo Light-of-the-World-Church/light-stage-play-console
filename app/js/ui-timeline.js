@@ -111,7 +111,7 @@ function renderTimeline() {
       const it = newItem(LAYER_KINDS[L.kind].types[0], snapT(t), L.id);
       edit(() => cue.items.push(it), { render: false }); sel.item = it.id; renderAll();
     });
-    const takesFiles = e => editing() && [...e.dataTransfer.types].includes('Files') && (L.kind === 'audio' || (e.target.closest && e.target.closest('.blk.line')));
+    const takesFiles = e => editing() && [...e.dataTransfer.types].includes('Files') && (L.kind === 'audio' || (L.kind === 'screen' && ownOut()) || (e.target.closest && e.target.closest('.blk.line')));
     track.addEventListener('dragover', e => { if (takesFiles(e)) { e.preventDefault(); track.classList.add('dragover'); } });
     track.addEventListener('dragleave', () => track.classList.remove('dragover'));
     track.addEventListener('drop', e => {
@@ -312,7 +312,7 @@ function makeBlock(it, cue, len) {
       if (moved) { pushUndo(snap); scheduleSave(); renderAll(); }
     });
   });
-  b.addEventListener('dragover', e => { if (editing() && ['line', 'audio'].includes(it.type) && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  b.addEventListener('dragover', e => { if (editing() && ['line', 'audio', ...(ownOut() ? ['pp'] : [])].includes(it.type) && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
   return b;
 }
 function tickPlayhead() {
@@ -340,6 +340,7 @@ function tickPlayhead() {
 /* Аудио файлове от Finder върху ред: качват се в проекта (Аудио/Музика за слой, който продължава, иначе Аудио/Гласове).
    Върху блок – сменят файла му; върху реплика – стават неин запис за резерва. */
 async function dropFiles(files, L, cue, t, blkEl) {
+  if (L.kind === 'screen' && ownOut()) return dropScreen(files, L, cue, t, blkEl ? cue.items.find(i => i.id === blkEl.dataset.id) : null);
   const audio = [...files].filter(f => /\.(mp3|wav|m4a|aac|aif|aiff|ogg|flac|caf)$/i.test(f.name));
   if (!audio.length) return toast(tx('Drop an audio file (mp3, wav, m4a…)'), true);
   const target = blkEl ? cue.items.find(i => i.id === blkEl.dataset.id) : null;
@@ -358,9 +359,9 @@ async function dropFiles(files, L, cue, t, blkEl) {
     }
   });
 }
-async function upload(file, folder) {
+async function upload(file, folder, url = '/api/upload/' + encodeURIComponent(folder) + '/') {
   try {
-    const r = await fetch(withP('/api/upload/' + encodeURIComponent(folder) + '/' + encodeURIComponent(file.name)), { method: 'PUT', body: file });
+    const r = await fetch(withP(url + encodeURIComponent(file.name)), { method: 'PUT', body: file });
     const j = await r.json(); if (!j.ok) throw new Error(j.error);
     toast(j.how === 'same' ? tx('Already in the project – not duplicated: ') + j.path : j.how === 'renamed' ? tx('Another file has this name – the copy is “') + baseName(j.path) + tx('”') : tx('Copied to the project: ') + j.path, false);
     return j.path;

@@ -2,7 +2,7 @@
 
 This is the reference for behaviour. If the program does something else, it is a bug: please report it with the sentence from here that it breaks. Nearly every rule below has an automatic test (see [CONTRIBUTING](../CONTRIBUTING.md)).
 
-1. [Words](#1-words) · 2. [GO, NEXT and STOP](#2-go-next-and-stop) · 3. [The end of a cue](#3-the-end-of-a-cue) · 4. [Layers](#4-layers) · 5. [Sound](#5-sound) · 6. [The wall and ProPresenter](#6-the-wall-and-propresenter) · 7. [Prompter and stage screen](#7-prompter-and-stage-screen) · 8. [Show and Edit](#8-show-and-edit) · 9. [Projects, saving, versions](#9-projects-saving-versions) · 10. [When something breaks](#10-when-something-breaks) · 11. [Languages](#11-languages) · 12. [What it does not do](#12-what-it-does-not-do)
+1. [Words](#1-words) · 2. [GO, NEXT and STOP](#2-go-next-and-stop) · 3. [The end of a cue](#3-the-end-of-a-cue) · 4. [Layers](#4-layers) · 5. [Sound](#5-sound) · 6. [The wall](#6-the-wall) · 7. [Prompter and stage screen](#7-prompter-and-stage-screen) · 8. [Show and Edit](#8-show-and-edit) · 9. [Projects, saving, versions](#9-projects-saving-versions) · 10. [When something breaks](#10-when-something-breaks) · 11. [Languages](#11-languages) · 12. [What it does not do](#12-what-it-does-not-do)
 
 ## 1. Words
 
@@ -14,9 +14,11 @@ This is the reference for behaviour. If the program does something else, it is a
 | **layer** | a row in the timeline that holds blocks of one kind |
 | **NOW** | the cue that is running (green) |
 | **NEXT** | the cue that GO will start (soft yellow) |
-| **the wall** | the LED wall, driven by ProPresenter |
+| **the wall** | the hall's screen (an LED wall, a projector). ProPresenter, Screens or the console's own window shows the pictures on it |
 
 Bright colours always show a **state**: green runs, yellow is next or a warning, red is STOP or a problem, blue is selected. Layers have muted colours.
+
+**Settings → Program → Colors** can turn this around, as on video switchers (Blackmagic and others), where red means "on air": then NOW, GO and everything that runs are **red** and STOP is **green**. So that red does not mean two things, problems become **orange** there. What never changes: a ready check is green, a warning and NEXT are yellow, the selection is blue, *Delete* is red. The choice belongs to this computer and is used at once; without it everything is as described in this document.
 
 ## 2. GO, NEXT and STOP
 
@@ -74,8 +76,31 @@ There can be any number of layers of each kind, each with its name, colour and s
 - **Ducking:** a layer can get quieter under a voice or a backup recording.
 - Levels are live control. ⌘Z does not touch Master, the layers' levels, the output or the ProPresenter switch.
 
-## 6. The wall and ProPresenter
+## 6. The wall
 
+**Who shows the pictures** is chosen for each play in *Settings → Project → Wall → Shown by*. It cannot be changed while the play runs.
+
+| | ProPresenter (or Screens) | This console: its own window |
+|---|---|---|
+| Needs | the other program, with its network API on | nothing else |
+| Pictures and videos | from its playlists | from the play's own `Екран` folder (*New file…* copies one there and asks first) |
+| Blend from one picture to the next, fit or fill | set in that program | in Settings; 0.6 s and the whole picture at first |
+| Slides, Looks, stage layouts | yes | no. The lines are on the Prompter |
+| Sound of a video | from that program, or from the console | silent, or from the console with its own fader |
+
+### The console's own window
+
+1. **Pictures** (top right) opens it. Drag it to the hall's screen and press **F** (or double-click) for full screen. Then click in the console again.
+2. GO, STOP, pause, moving inside a cue and the black start work as with ProPresenter. The next pictures are loaded in advance, so a video starts at once.
+3. Enter, Space, Esc, B and the arrows work in it too and go to the console.
+4. If it does not open, Chrome has blocked it: allow pop-up windows for this page. If it is closed or stops answering, a red row says so within about 4 seconds; the sound goes on. When it is opened again, it gets the right picture by itself.
+5. A play made with ProPresenter finds its pictures **by name**: put files with the same names in `Екран`. What is missing is in the list *Missing*.
+6. It shows what Chrome can show: jpg, png, webp, gif, avif; mp4, m4v and mov with H.264; webm. ProRes cannot be shown: export it as mp4 (H.264). Such a file is marked before the play, and if it is started anyway, the previous picture stays.
+
+### ProPresenter and Screens
+
+- The address and the port are in *Settings → Program*. In ProPresenter: Settings → Network.
+- **Screens** here means our version of [Churchfront Screens](https://github.com/Churchfront/churchfront-screens). We added the requests for pictures and videos to it; the original one does not have them, and ours is not public yet. Its *Plays* mode opens the console inside the program, with nothing to set. For a console in its own window: turn on *Settings → Automation and Control → Network control → Presentation API* there, and write its port (50001) in the console's *Settings → Program*. The badge shows the name of the program that answers.
 - Nothing is sent while the **ProPres** badge is OFF. Turn it on before the rehearsal.
 - A new project starts with it off.
 - A picture or a video can **loop** (it stays like a picture) or **play once** (the cue waits for its end). Looping must also be set in ProPresenter (Inspector → Playback Behavior → Loop): its API cannot do it. If a looping video stops at its end, the console warns and starts it again.
@@ -84,7 +109,7 @@ There can be any number of layers of each kind, each with its name, colour and s
 - **The black wall at the start** clears only what the console itself put there. Another video that somebody started in ProPresenter stays.
 - Opening or reloading the console sends nothing to the wall.
 - **The sound of a video** comes from ProPresenter, which has no volume in its API. It can be marked *no sound*, or taken *from the console*: then the sound is extracted from the file and gets a fader like any other. It must be silenced in ProPresenter by hand, or it is heard twice.
-- **Screens** (top right) shows what is on each ProPresenter screen now, also when somebody else changed it. It only reads.
+- **The Screens panel** (top right) shows what is on each screen now, also when somebody else changed it. It only reads.
 
 ## 7. Prompter and stage screen
 
@@ -114,7 +139,7 @@ There can be any number of layers of each kind, each with its name, colour and s
 - The program **never deletes a project**. An old one is deleted by hand in Finder.
 - If the script was changed from another window or by hand, the console does not overwrite it. It asks which one to keep.
 - A project can be zipped and brought in on another computer.
-- *Settings → Project* belongs to the play. *Settings → Program* (output, Master, ProPresenter's address, language) belongs to this computer.
+- *Settings → Project* belongs to the play. *Settings → Program* (output, Master, ProPresenter's address, colours, language) belongs to this computer.
 
 ## 10. When something breaks
 
@@ -123,6 +148,7 @@ There can be any number of layers of each kind, each with its name, colour and s
 | the window crashes or is reloaded | offers **Continue from cue N** for 3 hours. Nothing starts by itself |
 | the sound card disappears | red row in NOW, system output, and back when it returns |
 | ProPresenter disappears | red row in NOW; the play goes on with sound; when it returns, the right picture is shown again. A once-only video does not start over |
+| the picture window is closed | the same: red row, the sound goes on, and the picture returns when it is opened again |
 | the prompter's window is closed | the play goes on; "Before the start" shows it |
 | the server is older than the program | the icon restarts it if nothing plays; during a play it is left alone and you are told |
 | a sound file is missing | it is in the list **Missing**, and the cue goes on without it |
@@ -139,6 +165,7 @@ There can be any number of layers of each kind, each with its name, colour and s
 
 - It does not follow the actors. A person presses GO.
 - It does not control lights.
-- It cannot change volume or looping inside ProPresenter: the API has neither.
+- It cannot change volume or looping inside ProPresenter: the API has neither. Its own window can do both.
+- Its own window is one screen with pictures and videos. Several screens, slides, song texts and streaming are the work of ProPresenter or Screens.
 - Two consoles at once disturb each other. Use one, and `?test` for trying things.
 - It is not tested on Windows or Linux, nor in browsers other than Chrome.

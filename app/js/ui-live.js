@@ -74,8 +74,10 @@ function preflightRows() {
   if (TEST) row('bad', tx('Address'), tx('Test – no sound and no wall'), tx('To the real one'), () => { location.href = normalUrl(); });
   row(!ctx ? 'warn' : outState.test ? 'warn' : outState.ok ? 'ok' : 'bad', tx('Sound'), !ctx ? tx('press “Start”') : outState.name, ctx ? tx('Test tone') : null, ctx ? testSound : null);
   const pe = show.settings.pp.enabled;
-  row(!pe ? 'warn' : TEST ? 'warn' : ppOnline === false ? 'bad' : ppOnline ? 'ok' : 'warn', tx('Wall'),
-    !pe ? tx('off – the pictures do not change') : TEST ? tx('test – nothing is sent') : ppOnline === false ? tx('ProPresenter is not answering') : ppOnline ? tx('ProPresenter – connected') : tx('checking…'),
+  const or = pe && ownOut() && ownRow();
+  if (or) row(or[0], tx('Wall'), or[1], or[2], or[3]);
+  else row(!pe ? 'warn' : TEST ? 'warn' : ppOnline === false ? 'bad' : ppOnline ? 'ok' : 'warn', tx('Wall'),
+    !pe ? tx('off – the pictures do not change') : TEST ? tx('test – nothing is sent') : ppOnline === false ? ppApp + tx(' is not answering') : ppOnline ? ppApp + tx(' – connected') : tx('checking…'),
     !pe ? tx('Turn on') : ppOnline === false ? tx('Check') : null, !pe ? togglePP : ppOnline === false ? ppPoll : null);
   // изключен слой (оченце / звук) – забравен от репетиция? „Резерва“ е скрита нарочно; включена заедно с екрана – двете се сменят едно друго
   const off = show.layers.filter(l => l.kind !== 'action' && !l.spare && !layerOn(l));
@@ -83,7 +85,7 @@ function preflightRows() {
   const spare = layersOf('screen').filter(l => l.spare && layerOn(l));
   if (spare.length && layersOf('screen').some(l => !l.spare && layerOn(l))) row('warn', tx('Layers'), tx('“') + spare[0].name + tx('” is shown together with the screen'), tx('Hide'), () => spare.forEach(l => setLayerOn(l, false)));
   const nl = loopBad(); if (nl.length) row('warn', tx('Videos'), nl.length + (nl.length === 1 ? tx(' stops') : tx(' stop')) + tx(' at the end – ') + (nl.length === 1 ? tx('is') : tx('are')) + tx(' not on Loop'), tx('How?'), loopHelp);
-  const vs = vidWithSnd(); if (vs.length) row('info', tx('Video sound','check'), vs.map(i => tx('“') + i.targetName + tx('” – ') + (sndPult(i) ? tx('from the console; must be off in ProPresenter') : sndNone(i) ? tx('no sound; must be off in ProPresenter') : tx('heard from ProPresenter'))).join(', '), tx('How?'), vidSndHelp);
+  const vs = vidWithSnd(); if (vs.length) row('info', tx('Video sound','check'), vs.map(i => tx('“') + i.targetName + tx('” – ') + (ownOut() ? (sndPult(i) ? tx('from the console') : tx('it has sound, but it is not heard')) : sndPult(i) ? tx('from the console; must be off in ProPresenter') : sndNone(i) ? tx('no sound; must be off in ProPresenter') : tx('heard from ProPresenter'))).join(', '), ownOut() ? null : tx('How?'), vidSndHelp);
   if (serverInfo && serverInfo.old) row('warn', tx('Server'), tx('old version – open the console again from its icon'), tx('How?'), () => openModal(tx('The server is old'), serverHelp()));
   const sp = ppPromptRow(); if (sp) row(sp[0], tx('Stage'), sp[1], sp[2], sp[3]);   // суфльорът на Stage 75" (слайдове)
   const wr = ppWasRow(); if (wr) row(wr[0], tx('Screens'), wr[1], wr[2], wr[3]);      // останали за сценката от миналия път
@@ -110,7 +112,7 @@ function alarmText() {
   if (!show || live.cue < 0) return '';
   const out = [];
   if (ctx && !outState.ok && !outState.test) out.push(tx('NO SOUND – ') + outState.name);
-  if (show.settings.pp.enabled && ppOnline === false) out.push(tx('THE WALL IS NOT ANSWERING – ProPresenter; the sound goes on'));
+  if (show.settings.pp.enabled && ppOnline === false) out.push(ownOut() ? tx('THE PICTURE WINDOW IS CLOSED – the sound goes on') : tx('THE WALL IS NOT ANSWERING – ProPresenter; the sound goes on'));
   return out.join(' · ');
 }
 function renderAlarm() {

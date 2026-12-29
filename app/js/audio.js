@@ -137,7 +137,7 @@ function startPlayback({ item, kind, cue, file, fadeIn = 0, fadeOut = 0, from = 
   const src = AUDIO.source(el);
   const g = ctx.createGain(), trim = ctx.createGain();   // g – влизане/затихване (0…1), trim – силата на звука (мени се на живо)
   src.connect(g); g.connect(trim);
-  if (kind === 'video') { const lag = ctx.createDelay(1); lag.delayTime.value = VID_LAG; trim.connect(lag); lag.connect(bus); } else trim.connect(bus);
+  if (kind === 'video') { const lag = ctx.createDelay(1); lag.delayTime.value = vidLag(); trim.connect(lag); lag.connect(bus); } else trim.connect(bus);
   const now = ctx.currentTime;
   trim.gain.setValueAtTime(vol, now);
   g.gain.setValueAtTime(fadeIn > 0 ? 0.0001 : 1, now);
@@ -220,7 +220,8 @@ function updateDuck() {
    ProPresenter не дава силата на звука на видеото. По избор пултът пуска звука му като отделен файл заедно с картината (в ProPresenter той е спрян).
    Държи се като видеото: минава през стъпките и спира, когато на стената дойде друго. СТОП и ПАУЗА го спират като всеки звук.
    VID_LAG – толкова по-късно тръгва картината след командата (измерено на стената, 22.12.2026). */
-const VID_LAG = 0.2;
+const VID_LAG = 0.2, VID_LAG_OWN = 0.05;                     // в собствения екран видеото е заредено отрано и тръгва почти веднага
+const vidLag = () => ownOut() ? VID_LAG_OWN : VID_LAG;
 const wallPb = () => [...playing].find(p => p.kind === 'video' && !p.stopping);
 function wallSound(it, sec = 0) {                            // какво идва на стената сега; null – нищо със звук от пулта
   for (const p of playing) if (p.kind === 'video') fadeStop(p, 0.4);

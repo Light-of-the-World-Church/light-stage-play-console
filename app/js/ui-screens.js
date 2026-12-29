@@ -20,6 +20,7 @@ const scrVisible = all => { const p = scrPicked(), l = all.filter(scrShown); ret
 
 /* Отговорът на ProPresenter → по един ред за екран: { name, audience, ratio, pic, text, next, note, t, len } */
 function scrList(d) {
+  if (d.own) return ownScreens(d.own);
   const L = d.layers || {}, looks = (d.look && d.look.screens) || [], cur = (d.slide && d.slide.current && d.slide.current.text) || '';
   const next = (d.slide && d.slide.next && d.slide.next.text) || '', item = d.item && d.item.item, v = d.video || {};
   const media = L.media ? { uuid: (item && item.uuid) || v.uuid || '', name: (item && item.name) || v.name || '' } : null;
@@ -51,29 +52,29 @@ function scrPic(uuid) {
   return scrPics.get(uuid);
 }
 function scrCard(s) {
-  const pic = scrPic(s.pic), empty = s.off ? tx('off') : s.pic ? (pic ? '' : s.note) : s.audience ? tx('black') : tx('no text');
+  const pic = s.src || (ownOut() ? '' : scrPic(s.pic)), empty = s.off ? tx('off') : s.pic ? (pic ? '' : s.note) : s.audience ? tx('black') : tx('no text');
   return h('figure', { class: 'scr', 'data-scr': s.name, title: (s.text ? s.text + '\n' : '') + tx('Drag – moves the screen in the row'), onpointerdown: e => scrGrab(e, s.name) },
     h('div', { class: 'pic', style: pic ? 'background-image:url("' + pic + '")' : '' },
       s.text ? h('span', { style: '--fs:' + (100 * Math.sqrt(s.ratio / (s.text.length + 10))).toFixed(1) + 'cqh' }, s.text) : empty ? h('span', { class: 'none' }, empty) : null,
       s.len ? h('div', { class: 'bar', style: 'width:' + Math.min(100, s.t / s.len * 100).toFixed(1) + '%' }) : null),
-    h('figcaption', null, h('b', null, s.name), h('i', { title: s.note }, s.note), s.len && s.ratio > 2.2 ? h('span', null, (s.paused ? '❚❚ ' : '') + fmtClock(s.t) + ' / ' + fmtClock(s.len)) : null));
+    h('figcaption', null, h('b', null, s.name), h('i', { title: s.note }, s.note), s.len && (s.ratio > 2.2 || ownOut()) ? h('span', null, (s.paused ? '❚❚ ' : '') + fmtClock(s.t) + ' / ' + fmtClock(s.len)) : null));
 }
 let scrKey = '';
 function renderScreens() {
   const box = $('#screens'); if (!box || scrDrag) return;     // докато се влачи, картите не се сменят под мишката
   let all = [];
   try { if (scrData) all = scrList(scrData); } catch { scrData = null; scrErr = tx('Unexpected answer from ProPresenter – the screens cannot be shown'); }     // панелът никога не спира пулта
-  const open = scrOpen(), list = scrVisible(all);
+  const open = scrOpen(), list = ownOut() ? all : scrVisible(all);
   const key = JSON.stringify([open, scrErr, list, list.map(s => scrPics.get(s.pic) || ''), all.length]);
   if (key === scrKey && box.firstChild) return scrLayout();  // нищо ново – не се прерисува (веднъж в секунда)
   scrKey = key; scrRatios = scrErr ? [] : list.map(s => s.ratio);
   box.innerHTML = ''; box.classList.toggle('shut', !open);
   box.append(h('div', { class: 'scr-h' }, h('div', { class: 'col-h', title: tx('What is on the screens now – read from ProPresenter.\nIt only shows. The picture is a frame from the video.') }, tx('Screens')),
-    open && all.length ? h('button', { class: 'sm ghost', title: tx('Which screens to see'), onclick: e => scrMenu(e, all) }, tx('Choose')) : null,
+    open && all.length && !ownOut() ? h('button', { class: 'sm ghost', title: tx('Which screens to see'), onclick: e => scrMenu(e, all) }, tx('Choose')) : null,
     h('button', { class: 'sm ghost', 'data-k': 'scr-fold', title: open ? tx('Hide the screens') + (editing() ? '' : tx(' – the arrow on the right brings them back')) : tx('Show the screens'), onclick: scrToggle }, open ? '▾' : '▸')));
   if (!open) return;
-  if (scrErr) box.append(h('div', { class: 'note warn' }, scrErr));
-  else if (!scrData) box.append(h('div', { class: 'empty' }, TEST ? tx('Test address – nothing is read') : tx('Reading from ProPresenter…')));
+  if (scrErr) box.append(h('div', { class: 'note warn' }, scrErr, ownOut() ? h('button', { class: 'sm', onclick: openWall }, tx('Open')) : null));
+  else if (!scrData) box.append(h('div', { class: 'empty' }, ownOut() ? tx('checking…') : TEST ? tx('Test address – nothing is read') : tx('Reading from ProPresenter…')));
   else box.append(h('div', { class: 'scr-list' }, ...list.map(scrCard)));
   if (scrData && !scrErr && !list.length) box.append(h('div', { class: 'empty' }, tx('No screen chosen')));
   scrLayout();
@@ -162,10 +163,11 @@ function scrMenu(e, all) {
 function scrToggle() { if (editing()) { localStorage.setItem(SCR_FOLD, scrOpen() ? '0' : '1'); scrOpenChanged(); } else { localStorage.setItem(sideKey('sideFold', 'R'), '1'); sidesChanged('R'); } }
 function scrOpenChanged() { renderScreens(); scrPoll(); }
 async function scrPoll() {
-  if (scrBusy || !scrOpen() || document.hidden || (TEST && !window.__srvMock)) return;
+  if (scrBusy || !scrOpen() || document.hidden || (TEST && !window.__srvMock && !ownOut())) return;
   scrBusy = true;
-  try { scrData = await srv('/api/screens', null, 'GET'); scrErr = ''; scrFails = 0; }
-  catch (e) { if (++scrFails >= 2) scrErr = tx('ProPresenter is not answering – what is on the screens is unknown'); }   // едно изпуснато четене не мига
+  const own = ownOut();
+  try { const d = own ? { own: await wallSend('ask', { next: ownNext(), pic: true }) } : await srv('/api/screens', null, 'GET'); if (own === ownOut()) { scrData = d; scrErr = ''; scrFails = 0; } }
+  catch (e) { if (++scrFails >= 2) scrErr = own ? tx('The picture window is closed. ') : ppApp + tx(' is not answering – what is on the screens is unknown'); }   // едно изпуснато четене не мига
   scrBusy = false;
   renderScreens();
 }

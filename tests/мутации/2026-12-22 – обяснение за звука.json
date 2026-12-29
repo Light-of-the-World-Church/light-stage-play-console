@@ -19,7 +19,7 @@
  },
  {
   "file": "app/js/propresenter.js",
-  "old": "&& (sndPult(i) || sndNone(i) || vidHasSnd(i.targetName)))",
+  "old": "&& (sndPult(i) || (sndNone(i) && !ownOut()) || vidHasSnd(i.targetName)))",
   "new": ")",
   "why": "Преди началото – само видеата със звук"
  },
@@ -37,7 +37,7 @@
  },
  {
   "file": "app/js/core.js",
-  "old": "isVid(it) && !sndPult(it) && (show.settings.pp.silent || []).includes(it.target)",
+  "old": "isVid(it) && !sndPult(it) && (ownOut() || (show.settings.pp.silent || []).includes(it.target))",
   "new": "isVid(it) && !sndPult(it) && !!it.silent",
   "why": "„без звук“ важи за видеото навсякъде"
  },

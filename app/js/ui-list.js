@@ -15,10 +15,13 @@ function renderTop() {
   $('#showTitle').textContent = PROJECT || show.title;
   document.title = pageTitle(PROJECT || show.title);
   const en = show.settings.pp.enabled;
-  if (TEST) chip($('#ppPill'), en ? 'warn' : 'off', 'ProPres ' + (en ? tx('ON · test – nothing is sent') : tx('OFF')),
+  $('#btnWall').classList.toggle('hidden', !ownOut());
+  if (ownOut()) chip($('#ppPill'), !en ? 'off' : ppOnline === false ? 'bad' : ppOnline ? 'ok' : 'warn', tx('Pictures ') + (!en ? tx('OFF') : ppOnline === false ? tx('– window closed') : tx('ON')),
+    tx('The pictures are in the console’s own window. Click – ') + (en && ppOnline === false ? tx('open it') : (en ? tx('turn off') : tx('turn on'))) + '.');
+  else if (TEST) chip($('#ppPill'), en ? 'warn' : 'off', 'ProPres ' + (en ? tx('ON · test – nothing is sent') : tx('OFF')),
     tx('Test address: nothing goes to ProPresenter · the real console is without “?test”'));
-  else chip($('#ppPill'), en ? (ppOnline === false ? 'bad' : 'ok') : 'off', 'ProPres ' + (en ? (ppOnline === false ? tx('– no connection') : tx('ON')) : tx('OFF')),
-    (ppOnline ? tx('Connected to ProPresenter. ') : ppOnline === false ? tx('No connection to ProPresenter. ') : '') + tx('Click – ') + (en ? tx('turn off') : tx('turn on')) + tx(' the commands to the screen.'));
+  else chip($('#ppPill'), en ? (ppOnline === false ? 'bad' : 'ok') : 'off', ppShort() + ' ' + (en ? (ppOnline === false ? tx('– no connection') : tx('ON')) : tx('OFF')),
+    (ppOnline ? tx('Connected to ') + ppApp + '. ' : ppOnline === false ? tx('No connection to ') + ppApp + '. ' : '') + tx('Click – ') + (en ? tx('turn off') : tx('turn on')) + tx(' the commands to the screen.'));
   if (document.activeElement !== $('#lvMaster')) $('#lvMaster').value = prefs.master;
   $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   document.body.classList.toggle('show-mode', mode === 'show');

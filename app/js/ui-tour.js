@@ -6,7 +6,7 @@
    Докато обиколката е отворена, пултът не реагира на GO/СТОП/интервал: ← → Enter са за обиколката, Esc я затваря.
    Всяка спирка сочи елемент (sel); тестът проверява, че всички спирки намират видим елемент – обиколката не остарява тихо.
    ===================================================================== */
-const TOUR_VER = { intro: 1, news: 20261229 };          // „news“ се вдига при нови неща → точката на бутона светва пак
+const TOUR_VER = { intro: 1, news: 20261230 };          // „news“ се вдига при нови неща → точката на бутона светва пак
 const TOUR_NAMES = { intro: tx('Getting started'), news: tx('What’s new') };
 let tour = null;                                        // { name, steps, i, prevMode }
 const tourOpen = () => !!tour;
@@ -122,6 +122,8 @@ const TOURS = {
   news: [
     { title: tx('What’s new'), text: tx('The console was rearranged after a review as a designer, a live operator and a text editor. Here are the main things in a minute.') },
     { sel: '#btnSettings', mode: 'edit', title: tx('Two languages'), text: tx('The console speaks English and Bulgarian: Settings → Program → Language. Your own words and the files on the disk stay as they are.') },
+    { sel: '#btnSettings', mode: 'edit', title: tx('Pictures without ProPresenter'), text: tx('The console can show the pictures itself, in its own window: Settings → Project → Wall → “Shown by”. The files are in the play’s own folder. ProPresenter and Screens work as before.') },
+    { sel: '#btnGo', mode: 'show', title: tx('Red or green GO'), text: tx('As on video switchers: GO and what is running are red, STOP is green. Settings → Program → Colors. If you do not choose it, nothing changes.') },
     { sel: '#btnSettings', mode: 'edit', title: tx('The screens come back'), text: tx('The first GO sets the Look and the layout on Stage 75" for the play. At the end, STOP to the start restores what was there. Choose them in Settings.') },
     { sel: '#screens', mode: 'show', title: tx('Screens'), text: tx('What is on the wall, on Live Stream and on the children’s screen now, without opening ProPresenter. It only shows. Drag a picture to move it; drag the edge or corner to resize.') },
     { sel: '#insp .filepick', mode: 'edit', before: () => { const i = show.cues.findIndex(c => c.items.some(x => x.type === 'audio')); if (i >= 0) { selectCue(i); sel.item = show.cues[i].items.find(x => x.type === 'audio').id; renderAll(); } }, title: tx('File from anywhere'), text: tx('“From the computer…” takes sound from anywhere. It copies it into the project and first says how much space it takes. The same file is not duplicated.') },

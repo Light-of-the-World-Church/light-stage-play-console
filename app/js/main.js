@@ -129,10 +129,12 @@ function addItemFromBar(what) {
 const prompterQuery = () => { const l = new URLSearchParams(location.search).get('lang'), q = [TEST ? 'test' : '', l ? 'lang=' + encodeURIComponent(l) : ''].filter(Boolean).join('&'); return q ? '?' + q : ''; };
 function openPrompter() { window.open('/prompter.html' + prompterQuery(), TEST ? 'scenka-prompter-test' : 'scenka-prompter', 'width=1280,height=720'); setTimeout(() => sendPrompter(true), 800); }
 function togglePP() {
+  if (ownOut() && show.settings.pp.enabled && ppOnline === false) return openWall();      // червеното „затворен“ го отваря
   if ((!editing() || isRunning()) && show.settings.pp.enabled && !armedTwice('pp', tx('Press again to STOP the commands to the wall.'))) return;
   show.settings.pp.enabled = !show.settings.pp.enabled;      // управление на живо – без отмяна
   scheduleSave(); renderAll(); if (show.settings.pp.enabled) ppPoll();
-  toast(tx('The commands to ProPresenter are ') + (show.settings.pp.enabled ? tx('ON','commands') : tx('off','commands')), false);
+  if (ownOut() && show.settings.pp.enabled && !ppOnline) openWall();
+  toast((ownOut() ? tx('The pictures are ') : tx('The commands to ProPresenter are ')) + (show.settings.pp.enabled ? tx('ON','commands') : tx('off','commands')), false);
 }
 function onKey(e) {
   if (tourOpen()) return tourKeyDown(e);            // обиколка: клавишите са само за нея – без GO/СТОП по погрешка
@@ -271,6 +273,7 @@ function wire() {
   $('#btnUndo').addEventListener('click', undo);
   $('#btnRedo').addEventListener('click', redo);
   $('#btnPrompter').addEventListener('click', openPrompter);
+  $('#btnWall').addEventListener('click', openWall);
   $('#btnMedia').addEventListener('click', openMedia);
   $('#btnProjects').addEventListener('click', openProjects);
   $('#btnStartProjects').addEventListener('click', openProjects);
@@ -354,6 +357,11 @@ const SHOTS = {
   'colors-edit': async () => { prefs.colors = 'air'; applyColors(); await SHOTS['sounds-edit'](); },
   'colors-problem': async () => { prefs.colors = 'air'; applyColors(); await SHOTS['show-run'](); show.settings.pp.enabled = true; setPP(false); toast(tx('The program settings are NOT saved – the server is not answering')); },
   'colors-before': async () => { prefs.colors = 'air'; applyColors(); await SHOTS['show-pp'](); },
+  'own-show': async () => { await shotWall(); setMode('show'); go(shotCue(3), 0); await sleepMs(2500); await scrPoll(); renderLive(); },
+  'own-before': async () => { await shotWall(); setMode('show'); selectCue(0, { standby: true }); renderLive(); await sleepMs(300); },
+  'own-closed': async () => { await shotWall(false); setMode('show'); go(shotCue(3), 0); await sleepMs(1500); setPP(false); renderLive(); },
+  'own-item': async () => { await shotWall(); shotItem(i => isWall(i)); await sleepMs(500); },
+  'own-settings': async () => { await shotWall(); await openSettings('project'); $('#modalBody [data-k="out"]').scrollIntoView({ block: 'start' }); },
   settings: () => openSettings('project'),
   'settings-pp': () => { shotPP(); return openSettings(); },
   'settings-program': () => { shotPP(); return openSettings('program'); },
@@ -374,6 +382,12 @@ function shotItem(f) {
   setMode('edit');
   const i = show.cues.findIndex(c => c.items.some(f)); if (i < 0) return;
   selectCue(i); sel.item = show.cues[i].items.find(f).id; renderAll();
+}
+/* снимки: собственият екран – истинският прозорец (wall.html), скрит в страницата */
+async function shotWall(open = true) {
+  show.settings.pp.enabled = true; show.settings.pp.out = 'own'; await loadScreenFiles();
+  if (open) { document.body.append(h('iframe', { src: '/wall.html?test', style: 'position:fixed;left:-3000px;width:1280px;height:480px;border:0' })); await sleepMs(900); await ownPoll(); wallState.full = true; }
+  renderAll(); renderScreens();
 }
 /* Примерни действия за снимките (пробният адрес не записва) */
 function shotActions(i) {
@@ -421,10 +435,11 @@ load().then(() => {
   offerResume();
   if (TEST) {   // ?test – пясъчник без звук; ?test=run – пуска и автоматичните тестове; ?test&shot=<име> – за tools/screens.sh
     if (SHOT) runShot(SHOT).finally(shotReady);
+    if (new URLSearchParams(location.search).get('test') !== 'run' && !SHOT) { setInterval(ownPoll, 2000); setInterval(scrPoll, 1000); ownPoll(); }      // собственият екран се пробва и тук: каналът е друг (wall.html?test)
     if (new URLSearchParams(location.search).get('test') === 'run') { const s = document.createElement('script'); s.src = '/tests/app_tests.js?' + Date.now(); document.body.append(s); }
     return;
   }
-  ppPoll(); setInterval(ppPoll, 8000);
+  ppPoll(); setInterval(() => ownOut() || ppPoll(), 8000); setInterval(ownPoll, 2000);
   setInterval(reportStatus, 2000);
   renderScreens(); setInterval(scrPoll, 1000);
   checkServer();

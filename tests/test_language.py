@@ -21,7 +21,7 @@ CYR = re.compile("[А-Яа-я]")
 # Cyrillic that is data, not text on screen: names of files and folders on the disk, and the made-up play for the pictures (SHOTS in main.js).
 DATA = {"ПРИМЕР", "Музика", "Гласове", "Песни", "Деца (бекъп)", "Видеа", "Аудио", "Екран", "Документи", "Резервни копия", "сценарий.json",
         "Български"}
-DATA_IN = {"main.js": ("Видеа/Opening.m4a",), "ui-dialogs.js": ("A copy will be made in",), "propresenter.js": ("Extracted from the video",), "prompter.html": ("ф", "Ф")}          # the key F on a Bulgarian keyboard
+DATA_IN = {"main.js": ("Видеа/Opening.m4a",), "ui-dialogs.js": ("Аудио/",), "propresenter.js": ("Extracted from the video",), "prompter.html": ("ф", "Ф")}          # the key F on a Bulgarian keyboard
 
 
 def literals(s):
@@ -77,7 +77,8 @@ def scripts():
     for n in sorted(os.listdir(os.path.join(ROOT, "app", "js"))):
         if n.endswith(".js"):
             yield n, read("app", "js", n)
-    yield "prompter.html", re.findall(r"<script>(.*?)</script>", read("app", "prompter.html"), re.S)[-1]
+    for n in ("prompter.html", "wall.html"):
+        yield n, re.findall(r"<script>(.*?)</script>", read("app", n), re.S)[-1]
     yield "desktop/main.js", read("desktop", "code", "main.js")
 
 
@@ -104,7 +105,7 @@ class WordsTest(unittest.TestCase):
                     keys.setdefault(plain(raw) + ("|" + plain(note[2]) if note else ""), name)
         for m in re.finditer(r'\bL\("((?:[^"\\]|\\.)*)"\)', read("server.py")):
             keys.setdefault(m[1], "server.py")
-        for f in ("index.html", "prompter.html"):
+        for f in ("index.html", "prompter.html", "wall.html"):
             for t in page_texts(f):
                 if t in self.bg or t + "|page" in self.bg:
                     keys.setdefault(t + "|page" if t + "|page" in self.bg else t, f)
@@ -121,7 +122,7 @@ class WordsTest(unittest.TestCase):
                     continue                                          # its log, for us; the folder of its settings
                 bad.append("%s:%d %s" % (name, s.count("\n", 0, a) + 1, t[:70]))
         self.assertEqual(bad, [], "Bulgarian in the code that is not in app/lang/bg.js")
-        for f in ("index.html", "prompter.html"):
+        for f in ("index.html", "prompter.html", "wall.html"):
             self.assertEqual([t for t in page_texts(f) if CYR.search(t)], [], f)
         css = re.sub(r"/\*.*?\*/", "", read("app", "style.css"), flags=re.S)
         self.assertIsNone(CYR.search(css), "text in the style sheet")
@@ -131,7 +132,7 @@ class WordsTest(unittest.TestCase):
         self.assertGreater(len(used), 1100, "the check reads the code")
         self.assertEqual(sorted(k + "  ← " + w for k, w in used.items() if k not in self.bg), [], "no Bulgarian for these")
         self.assertEqual(sorted(k for k in self.bg if k not in used), [], "translations nobody asks for")
-        letters = [t for f in ("index.html", "prompter.html") for t in page_texts(f) if t not in self.bg and t + "|page" not in self.bg]
+        letters = [t for f in ("index.html", "prompter.html", "wall.html") for t in page_texts(f) if t not in self.bg and t + "|page" not in self.bg]
         self.assertEqual([t for t in letters if t not in ("GO", "Enter", "Esc", "T")], [], "texts in the page without a translation")
 
     def test_a_translation_keeps_the_shape(self):

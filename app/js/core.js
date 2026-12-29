@@ -67,7 +67,7 @@ const fmtDb = v => { const d = dbOf(v ?? 1); return d <= DB_MIN ? '−∞' : d =
 const sndPult = it => !!it && it.type === 'pp' && it.action === 'media' && it.mediaType === 'video' && !!it.sndOn && (!it.sndOf || it.sndOf === it.target);
 const isVid = it => !!it && it.type === 'pp' && it.action === 'media' && it.mediaType === 'video';
 /* „Без звук“ (show.settings.pp.silent – видеата, спрени в ProPresenter): за самото видео, важи за всички стъпки */
-const sndNone = it => isVid(it) && !sndPult(it) && (show.settings.pp.silent || []).includes(it.target);
+const sndNone = it => isVid(it) && !sndPult(it) && (ownOut() || (show.settings.pp.silent || []).includes(it.target));
 const itemFile = it => (it ? (it.type === 'line' ? it.backup : it.type === 'pp' ? (sndPult(it) ? it.snd : '') : it.file) || '' : '');   // кой файл звучи за елемента
 const fileVol = f => (f && show && show.levels && typeof show.levels[f] === 'number' ? show.levels[f] : 1);
 const itemLvl = it => (it && typeof it.lvl === 'number' ? it.lvl : fileVol(itemFile(it)));      // силата на плъзгача
@@ -82,7 +82,7 @@ const isDemo = f => !!f && baseName(f).startsWith('ПРИМЕР');
    (дали продължава в следващите стъпки, приглушаване, сила). Всеки елемент живее в един слой. */
 const LAYER_KINDS = {
   audio:  { glyph: '♪', name: tx('Audio'), long: tx('Audio layer – music, voices, effects'), types: ['audio', 'fade'] },
-  screen: { glyph: '▭', name: tx('Screen'), long: tx('Screen – pictures and videos on the wall (ProPresenter)'), types: ['pp'] },
+  screen: { glyph: '▭', name: tx('Screen'), long: tx('Screen – pictures and videos on the wall'), types: ['pp'] },
   text:   { glyph: 'T', name: tx('Text'), long: tx('Text – lines (prompter)'), types: ['line'] },
   action: { glyph: '◇', name: tx('Actions'), long: tx('Actions on stage – between the lines in NOW'), types: ['action'], color: '#d0825f' },
 };
@@ -96,7 +96,7 @@ const TYPES = {
   fade:  { glyph: '↘', name: tx('Stop'), long: tx('Stop the sound in the layer') },
   line:  { glyph: 'T', name: tx('Line'), long: tx('Line (text for the prompter)') },
   action: { glyph: '◇', name: tx('Action'), long: tx('Action on stage') },
-  pp:    { glyph: '▭', name: tx('Screen'), long: tx('Screen – ProPresenter (picture / video / slide)') },
+  pp:    { glyph: '▭', name: tx('Screen'), long: tx('Screen (picture / video / slide)') },
 };
 const PP_ACTIONS = {
   media: tx('Picture / video (media playlist)'),

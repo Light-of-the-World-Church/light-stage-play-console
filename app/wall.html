@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pictures – Play</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+  .lay { position: fixed; inset: 0; background: #000; }
+  .lay > * { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .lay.fill > * { object-fit: cover; }
+  #help { position: fixed; left: 0; right: 0; bottom: 4vh; text-align: center; color: #9ca3af; font-size: 2.6vh; z-index: 9; transition: opacity .5s; text-shadow: 0 0 6px #000; }
+  #help.off { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="help">Drag this window to the hall’s screen and press F – full screen</div>
+<script src="/lang.js"></script>
+<script src="lang/bg.js"></script>
+<script src="js/lang.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   wall.html – собственият екран на пулта: картините и видеата на сценката, без ProPresenter и без друга програма.
+   Показва само каквото му каже пултът (js/own-wall.js) през BroadcastChannel и отговаря на всяка команда: got – получих я; после
+   ok или error, със state – какво има на екрана. Без звук: звукът на видеата, ако е нужен, е от пулта.
+   Всяка картина е пълен черен слой върху предишния (.lay); черното е слой без картина. Пултът казва и какво следва (next) – зарежда се отрано.
+   ===================================================================== */
+const CH = new BroadcastChannel(new URLSearchParams(location.search).has('test') ? 'scenka-wall-test' : 'scenka-wall');
+const WAIT = 10000, KEEP = 6;                        // мс за зареждане; колко готови картини се пазят
+const ready = new Map();                             // адрес → { el, ok } – заредени отрано
+let cur = null, consoleId = '', tok = 0;             // cur – { div, el, uuid, name, kind, loop } най-отгоре
+
+function make(url, kind) {
+  const el = document.createElement(kind === 'video' ? 'video' : 'img');
+  if (kind === 'video') { el.muted = true; el.playsInline = true; el.preload = 'auto'; }
+  const ok = new Promise((res, rej) => {
+    el.addEventListener(kind === 'video' ? 'loadeddata' : 'load', () => res(), { once: true });
+    el.addEventListener('error', () => rej(new Error('format')), { once: true });
+  }).then(() => kind === 'video' ? 0 : el.decode().catch(() => 0));
+  ok.catch(() => { if (ready.get(url)?.el === el) ready.delete(url); });
+  el.src = url;
+  return { el, ok };
+}
+function preload(list) {
+  for (const n of list || []) if (!ready.has(n.url) && !(cur && cur.url === n.url)) ready.set(n.url, make(n.url, n.kind));
+  for (const url of ready.keys()) { if (ready.size <= KEEP) break; if (!(list || []).some(n => n.url === url)) ready.delete(url); }
+}
+/* Новият слой идва отгоре; старите се махат, когато вече не се виждат. Екранът никога не остава празен помежду. */
+function put(lay, fade) {
+  const old = [...document.querySelectorAll('.lay')];
+  cur = lay; document.body.append(lay.div);
+  if (fade > 0) lay.div.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade * 1000, easing: 'ease-in-out' });
+  setTimeout(() => old.forEach(d => { const v = d.querySelector('video'); if (v) v.pause(); d.remove(); }), Math.max(0, fade) * 1000 + 50);
+}
+async function show(d) {
+  const my = ++tok;
+  if (d.kind !== 'video' && cur && cur.url === d.url && cur.fit === d.fit) return;                // същата картина – стои си
+  const m = ready.get(d.url) || make(d.url, d.kind); ready.delete(d.url);
+  await Promise.race([m.ok, new Promise((r, no) => setTimeout(() => no(new Error('slow')), WAIT))]);
+  if (my !== tok) return;                                                                       // вече е поискано друго
+  const div = document.createElement('div'); div.className = 'lay' + (d.fit === 'fill' ? ' fill' : ''); div.append(m.el);
+  if (d.kind === 'video') { m.el.loop = !!d.loop; if (m.el.currentTime) m.el.currentTime = 0; m.el.onended = m.el.onpause = m.el.onplaying = () => tell(); await m.el.play(); if (my !== tok) return; }
+  put({ div, el: m.el, url: d.url, fit: d.fit, uuid: d.uuid, name: d.name, kind: d.kind }, d.fade || 0);
+}
+function clear(d) { ++tok; if (!cur || !cur.el) return; const div = document.createElement('div'); div.className = 'lay'; put({ div, el: null }, d.fade || 0); }
+const film = () => cur && cur.kind === 'video' ? cur.el : null;
+async function run(d) {
+  const v = film();
+  switch (d.cmd) {
+    case 'ask': return preload(d.next);
+    case 'show': return show(d);
+    case 'clear': return clear(d);
+    case 'pause': return void (v && v.pause());
+    case 'play': return void (v && await v.play());
+    case 'seek': if (!v) return; await new Promise(r => { v.addEventListener('seeked', r, { once: true }); setTimeout(r, 1500); v.currentTime = d.t; }); return;
+  }
+}
+/* Какво има на екрана сега. pic – малка снимка за панела „Екрани“ (само когато е поискана) */
+function state(pic) {
+  const v = film(), s = { uuid: cur && cur.uuid || '', name: cur && cur.name || '', kind: cur && cur.kind || '', is_playing: !!v && !v.paused && !v.ended, time: v ? v.currentTime : 0, duration: v && isFinite(v.duration) ? v.duration : 0,
+    full: !!document.fullscreenElement || (innerWidth >= screen.width && innerHeight >= screen.height), w: innerWidth, h: innerHeight };
+  if (pic) s.pic = photo();
+  return s;
+}
+const cv = document.createElement('canvas');
+function photo() {
+  const el = cur && cur.el; if (!el) return '';
+  const W = 480, H = Math.max(1, Math.round(W * innerHeight / innerWidth)), w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight; if (!w || !h) return '';
+  cv.width = W; cv.height = H;
+  const k = Math[cur.fit === 'fill' ? 'max' : 'min'](W / w, H / h), g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  try { g.drawImage(el, (W - w * k) / 2, (H - h * k) / 2, w * k, h * k); return cv.toDataURL('image/jpeg', .7); } catch { return ''; }
+}
+const say = m => CH.postMessage({ to: 'console', ...m });
+const tell = () => say({ type: 'state', state: state() });
+CH.onmessage = async e => {
+  const d = e.data; if (!d || d.to !== 'wall') return;
+  if (d.cmd !== 'ask' || !consoleId) consoleId = d.from;                                          // клавишите отиват на пулта, който управлява
+  if (d.cmd !== 'ask') say({ type: 'got', id: d.id });
+  try { await run(d); say({ type: 'done', id: d.id, state: state(d.pic) }); }
+  catch (err) { say({ type: 'done', id: d.id, error: err.message || 'format', state: state() }); }
+};
+say({ type: 'hello' });
+addEventListener('pagehide', () => say({ type: 'bye' }));
+
+/* Цял екран, помощният ред и клавишите */
+const help = document.getElementById('help'); let helpT = 0;
+function hint(ms) { const full = !!document.fullscreenElement; help.classList.toggle('off', full); clearTimeout(helpT); if (!full) helpT = setTimeout(() => help.classList.add('off'), ms); }
+hint(8000);
+addEventListener('mousemove', () => hint(2500));
+function full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => navigator.keyboard && navigator.keyboard.lock && navigator.keyboard.lock(['Escape'])).catch(() => {}); }
+addEventListener('fullscreenchange', () => { hint(4000); tell(); });
+addEventListener('resize', () => tell());
+addEventListener('dblclick', full);
+addEventListener('focus', () => say({ type: 'focus', on: true }));
+addEventListener('blur', () => say({ type: 'focus', on: false }));
+const FWD = new Set(['Enter', 'NumpadEnter', 'Space', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyB']);      // както в суфльора
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'KeyF') { if (!e.repeat) full(); return; }
+  if (!FWD.has(e.code)) return;
+  e.preventDefault(); say({ type: 'key', key: e.key, code: e.code, repeat: e.repeat, on: consoleId });
+});
+/* Екранът на компютъра да не заспива, докато прозорецът се вижда */
+const awake = () => { if (document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); };
+awake(); document.addEventListener('visibilitychange', awake);
+</script>
+</body>
+</html>

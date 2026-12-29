@@ -67,7 +67,7 @@
  },
  {
   "file": "app/js/propresenter.js",
-  "old": "  if (!p.enabled) return;\n  return (layoutQueue",
+  "old": "  if (!p.enabled || ownOut()) return;\n  return (layoutQueue",
   "new": "  return (layoutQueue",
   "why": "изключена стена – нищо"
  },

@@ -32,15 +32,15 @@ function logLive(msg) { const l = $('#liveLog'); if (l) l.textContent = new Date
 const AUDIO_ACCEPT = '.mp3,.wav,.m4a,.aac,.aif,.aiff,.ogg,.flac,.caf';
 const DISK_KEEP = 2e9;                                       // толкова свободно място остава винаги
 const sizeText = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + tx(' GB') : n >= 1e6 ? Math.round(n / 1e6) + tx(' MB') : Math.max(1, Math.round(n / 1e3)) + tx(' KB');
-function pickFiles(multiple) {
+function pickFiles(multiple, accept = AUDIO_ACCEPT) {
   return new Promise(res => {
-    const inp = h('input', { type: 'file', accept: AUDIO_ACCEPT, multiple: !!multiple, style: 'display:none', 'data-k': 'from-disk' });
+    const inp = h('input', { type: 'file', accept, multiple: !!multiple, style: 'display:none', 'data-k': 'from-disk' });
     const end = v => { inp.remove(); res(v); };
     inp.addEventListener('change', () => end([...inp.files])); inp.addEventListener('cancel', () => end([]));
     document.body.append(inp); inp.click();
   });
 }
-async function askCopy(files, folder) {
+async function askCopy(files, where) {                          // where – папката в проекта: „Аудио/Музика“, „Екран“
   const total = files.reduce((a, f) => a + f.size, 0); let free = null;
   try { free = (await srv('/api/disk', null, 'GET')).free; } catch {}
   const no = free != null && free - total < DISK_KEEP;
@@ -48,7 +48,7 @@ async function askCopy(files, folder) {
     const end = v => { modalGone = null; closeModal(); res(v); };
     openModal(tx('Copying into the project'), h('div', { class: 'ask' },
       h('p', null, h('b', null, files.length === 1 ? files[0].name : files.length + tx(' files')), ' · ' + sizeText(total)),
-      h('p', null, tx('A copy will be made in “Аудио/') + folder + tx('” of the project. The original stays where it is – the file will be on the disk twice.')),
+      h('p', null, tx('A copy will be made in “') + where + tx('” of the project. The original stays where it is – the file will be on the disk twice.')),
       free == null ? null : h('div', { class: 'note' + (no ? ' warn' : '') }, (no ? tx('Not enough space: free are ') : tx('Free on the disk: ')) + sizeText(free)),
       h('div', { class: 'btns' }, h('button', { class: 'primary', 'data-k': 'copy-ok', disabled: no, onclick: () => end(true) }, tx('Copy')), h('button', { class: 'ghost', onclick: () => end(false) }, tx('Cancel')))));
     modalGone = () => res(false);
@@ -60,7 +60,7 @@ async function copyIn(files, folder) {
   const good = [...files].filter(f => AUDIO_ACCEPT.split(',').some(x => f.name.toLowerCase().endsWith(x)));
   if (!good.length) { if (files.length) toast(tx('Choose an audio file (mp3, wav, m4a…)'), true); return []; }
   if (TEST && !window.__srvMock) { toast(tx('Test address – nothing is copied'), true); return []; }
-  if (!await askCopy(good, folder)) return [];
+  if (!await askCopy(good, 'Аудио/' + folder)) return [];
   const paths = [];
   for (const f of good) { const p = await upload(f, folder); if (p) paths.push(p); }
   await loadMedia();
@@ -128,11 +128,11 @@ function addSpare() {
   }
 }
 async function openReplace() {
-  const box = h('div', null, h('div', { class: 'dim' }, tx('Loading from ProPresenter…')));
+  const box = h('div', null, h('div', { class: 'dim' }, ownOut() ? tx('Reading the folder…') : tx('Loading from ProPresenter…')));
   openModal(tx('Replace pictures'), box, true);
   const used = usedMedia(), cnt = {};
   for (const u of used) if (u.it.playlist) cnt[u.it.playlist] = (cnt[u.it.playlist] || 0) + 1;
-  let pls, pl = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '';
+  let pls, pl = ownOut() ? OWN : Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '';
   const picks = {}, items = {};
   const draw = async () => {
     try { pls = await ppMediaLists(); if (!pls.some(p => p.uuid === pl)) pl = ''; if (pl) items[pl] = await ppMediaItems(pl); }
@@ -161,7 +161,7 @@ async function openReplace() {
       return h('tr', null, h('td', null, itemGlyph(u.it) + ' ' + (u.it.targetName || u.it.hint || tx('no picture')), u.it.targetName && u.it.hint ? h('div', { class: 'dim' }, u.it.hint) : null),
         h('td', null, u.cues.map(k => k + 1).join(', ')), h('td', null, s), h('td', null, lpL));
     });
-    box.append(h('div', { class: 'rpl-top' }, h('label', null, tx('New ones from')), ps, h('button', { class: 'sm', title: tx('Read the playlist again'), onclick: () => { for (const k in ppCache) if (k.startsWith('v1/media')) delete ppCache[k]; draw(); } }, tx('↻ Refresh'))),
+    box.append(h('div', { class: 'rpl-top' }, h('label', null, tx('New ones from')), ps, h('button', { class: 'sm', title: ownOut() ? tx('Read the folder again') : tx('Read the playlist again'), onclick: async () => { if (ownOut()) await loadScreenFiles(); for (const k in ppCache) if (k.startsWith('v1/media')) delete ppCache[k]; draw(); } }, tx('↻ Refresh'))),
       h('table', { class: 'mtable rpl' }, h('tr', null, h('th', null, tx('Now')), h('th', null, tx('Cues')), h('th', null, tx('Becomes')), h('th', { title: tx('Loops; without a tick – once') }, tx('Loops'))), rows),
       sp ? h('label', { class: 'chk' }, sp, tx('The old ones stay in a hidden layer “Reserve”')) : null,
       h('div', { class: 'btns' }, go));
@@ -204,7 +204,7 @@ async function openSettings(tab) {
   if (typeof tab === 'string') setTab = tab;           // от бутон идва събитие – тогава последният таб
   const s = show.settings, p = s.pp, g = prefs;          // g – програмата (всички проекти), s – този проект
   const name = PROJECT || show.title;
-  const ppBox = h('div', { class: 'pp-prompt' }); ppPromptFields(ppBox);   // суфльорът на сцената: презентация и Look-ове
+  const ppBox = h('div', { class: 'pp-prompt' }); if (!ownOut()) ppPromptFields(ppBox);   // суфльорът на сцената: презентация и Look-ове
   const ppRes = h('span', { class: 'dim' });
   const folderBox = h('div', { class: 'srv-path' }, knownFolder() || '…');   // папката на програмата – от сървъра (или запомнената)
   srv('/api/version', null, 'GET').then(v => { rememberFolder(v.folder); folderBox.textContent = v.folder; })
@@ -232,10 +232,11 @@ async function openSettings(tab) {
     SEC(tx('Sound'),
       F(tx('Ducking'), h('div', { class: 'rangeval' }, bind(h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.duck }), s, 'duck', 'num'), h('span', null, Math.round(s.duck * 100) + '%')), tx('How quiet the music gets under a voice or a line')),
       F(tx('Crossfade'), secs(s, 'crossfade', 3), tx('Change of music – how many seconds they blend'))),
-    SEC(tx('Wall – ProPresenter'),
-      F(tx('Wall'), h('label', { class: 'chk' }, h('input', { type: 'checkbox', 'data-k': 'enabled', checked: p.enabled, onchange: e => { if (e.target.checked !== p.enabled) togglePP(); } }), tx('The console controls it (pictures, videos, slides)'))),
-      ppBox,
-      F(tx('Line without a slide'), chk(p, 'stage', tx('As a stage message (Stage Message)'), false), tx('If the line has no slide of its own, its text goes to Stage 75" as a message'))),
+    SEC(tx('Wall'),
+      F(tx('Shown by'), h('select', { 'data-k': 'out', disabled: isRunning(), onchange: async e => { await setOut(e.target.value); openSettings('project'); } }, [['', tx('ProPresenter (or Screens)')], [OWN, tx('This console – its own window')]].map(([k, n]) => h('option', { value: k, selected: k === (p.out || '') }, n))), tx('The own window needs no other program: pictures and videos from the project')),
+      F(tx('Wall'), h('label', { class: 'chk' }, h('input', { type: 'checkbox', 'data-k': 'enabled', checked: p.enabled, onchange: e => { if (e.target.checked !== p.enabled) togglePP(); } }), ownOut() ? tx('The cues change the pictures') : tx('The console controls it (pictures, videos, slides)'))),
+      ownOut() ? ownFields() : ppBox,
+      ownOut() ? null : F(tx('Line without a slide'), chk(p, 'stage', tx('As a stage message (Stage Message)'), false), tx('If the line has no slide of its own, its text goes to Stage 75" as a message'))),
   ];
   const program = [
     setNote(tx('For all projects on this computer.')),
@@ -246,7 +247,7 @@ async function openSettings(tab) {
       h('div', { class: 'hint-line f-after' }, tx('The “Master” fader (in “Playing now”) is also for all projects.'))),
     SEC('ProPresenter',
       F(tx('Address'), prefIn(g.pp, 'host')),
-      F(tx('Port'), prefIn(g.pp, 'port', true), tx('ProPresenter → Settings → Network')),
+      F(tx('Port'), prefIn(g.pp, 'port', true), tx('ProPresenter → Settings → Network\nScreens → Settings → Automation and Control → Presentation API (50001)')),
       afterF(h('button', { class: 'sm', onclick: async () => { ppRes.textContent = '…'; try { await savePrefs(true); const v = await pp('version'); ppRes.textContent = '✓ ' + v.host_description + tx(' at ') + v.name; setPP(true); } catch (e) { ppRes.textContent = '✕ ' + e.message; setPP(false); } } }, tx('Check the connection')), ppRes)),
     SEC(tx('Program folder'),
       folderBox,
@@ -463,7 +464,8 @@ function openHelp() {
     SEC(tx('Prompter and wall'), T(
       k(tx('in the prompter'), tx('Enter, Space, Esc and B work as they do here; ← → and ↑ ↓ change NEXT')),
       k(tx('“Next”'), tx('On the prompter – the next line from NEXT onwards')),
-      k(tx('the wall'), tx('If ProPresenter disappears and comes back, the console shows the right picture again by itself')),
+      k(tx('the wall'), tx('If ProPresenter or the picture window disappears and comes back, the console shows the right picture again by itself')),
+      k(tx('Pictures'), tx('The console’s own window, without ProPresenter: Settings → Project → Wall. Drag it to the hall’s screen, F – full screen')),
       k('Stage 75"', tx('Each line shows its own slide – only while the Look for the play is on (Settings)')),
       k(tx('the screens'), tx('The first GO sets the Look and the layout for the play; back at the start, the earlier ones return')),
       k(tx('▴ Timeline'), tx('In Show the timeline is hidden; the button below opens it (remembered)')))),

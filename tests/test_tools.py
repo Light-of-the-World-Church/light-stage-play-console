@@ -106,7 +106,14 @@ class DemoTest(unittest.TestCase):
                 raw = f.read()
             show = json.loads(raw)
             self.assertEqual(len(show["cues"]), 8)
-            self.assertFalse((show["settings"].get("pp") or {}).get("enabled"), "стената е изключена")
+            self.assertEqual(show["settings"]["pp"]["out"], "own", "картините са от прозореца на пулта – ProPresenter не получава нищо")
+            pics = [i["target"] for c in show["cues"] for i in c["items"] if i["type"] == "pp"]
+            self.assertEqual(len(pics), 4)
+            for n in pics:
+                with open(os.path.join(d, "Екран", n), "rb") as f:
+                    b = f.read()
+                self.assertEqual((b[:8], b[16:24], b[-8:-4]), (b"\x89PNG\r\n\x1a\n", bytes([0, 0, 3, 192, 0, 0, 2, 28]), b"IEND"), n)
+                self.assertGreater(len(b), 8000, n)
             files = [i[k] for c in show["cues"] for i in c["items"] for k in ("file", "backup") if i.get(k)]
             self.assertGreater(len(files), 5)
             for n in files:

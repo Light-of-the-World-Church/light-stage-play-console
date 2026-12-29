@@ -3,10 +3,11 @@
 # Нищо не се записва в истинските проекти (тестовият сървър е с временна папка с проекти),
 # нищо не звучи, ProPresenter не получава команди, Finder не се отваря.
 # Употреба:  tools/run_tests.sh          (от папката на проекта)
+#            SCENKA_TEST_ONLY="Екран|Видео" – само тези проверки на пулта; SCENKA_TEST_ONLY=@екран – само собственият екран (част 3)
 cd "$(dirname "$0")/.." || exit 2
 FAIL=0
 TMP=$(mktemp -d -t scenka-tests)
-trap 'kill $SRV $PY_KILL 2>/dev/null; wait 2>/dev/null; rm -rf "$TMP"' EXIT
+trap 'kill $SRV $PY_KILL $HOLD_SRV 2>/dev/null; wait 2>/dev/null; rm -rf "$TMP"' EXIT
 
 # Трите части вървят едновременно (всяка пише във файл), а се показват подред.
 PY=0
@@ -22,6 +23,7 @@ if [ ! -x "$CHROME" ]; then python_part; echo "Няма Google Chrome – про
 ONLY=$(python3 -I -c 'import os,urllib.parse as u; o=os.environ.get("SCENKA_TEST_ONLY",""); print("&only="+u.quote(o,safe="") if o else "")')
 PORT=${SCENKA_TEST_PORT:-8799}      # друг порт – само за няколко проверки едновременно (всяка в свое копие)
 mkdir -p "$TMP/data/Проекти/Тест/Аудио"
+cp -R tests/екран "$TMP/data/Проекти/Тест/Екран"      # картини и видео за собствения екран
 printf '{"title": "Тест", "settings": {}, "cues": []}' > "$TMP/data/Проекти/Тест/сценарий.json"
 printf '{"current": "Тест"}' > "$TMP/data/.пулт.json"
 SCENKA_PORT=$PORT SCENKA_DATA="$TMP/data" SCENKA_LEGACY="$TMP/няма" SCENKA_PP=off SCENKA_LANG=bg \
@@ -40,14 +42,23 @@ run_chrome() {
     echo "($LNG: браузърът не даде резултат, опит $TRY от 2)" >> "$TMP/tries-$LNG.txt"
   done
 }
+# Собственият екран: истинският прозорец с истински картини и видео, в истинско време (около 20 сек). Краят – от tools/shot_hold.py.
+WALL=""; [ -z "$ONLY" ] || [ "$SCENKA_TEST_ONLY" = "@екран" ] && WALL=1
+if [ -n "$WALL" ]; then
+  python3 -I tools/shot_hold.py $((PORT + 100)) > /dev/null 2>&1 & HOLD_SRV=$!
+  perl -e 'alarm shift; exec @ARGV' 60 "$CHROME" --headless=new --mute-audio --disable-gpu --no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required \
+    --user-data-dir="$TMP/chrome-wall" --window-size=1300,1200 --timeout=50000 --dump-dom "http://127.0.0.1:$PORT/tests/wall_test.html?hold=$((PORT + 100))" > "$TMP/dom-wall.html" 2> "$TMP/chrome-wall.log" & CH_wall=$!
+fi
 for LNG in bg en; do         # пултът на български (всички проверки) и на английски (език, дължини, ширини)
 [ -n "$ONLY" ] && [ $LNG = en ] && [ -z "$SCENKA_TEST_EN" ] && continue
+[ "$SCENKA_TEST_ONLY" = "@екран" ] && continue
 run_chrome $LNG & eval "CH_$LNG=$!"
 done
 python_part
-for LNG in bg en; do
+for LNG in bg en wall; do
+[ $LNG = wall ] && [ -n "$WALL" ] && { echo; echo "== 3. Собственият екран (истински картини и видео, без звук) =="; }
 P=CH_$LNG; [ -n "${!P}" ] || continue
-wait "${!P}"; echo "-- $LNG"; cat "$TMP/tries-$LNG.txt" 2>/dev/null
+wait "${!P}"; [ $LNG = wall ] || echo "-- $LNG"; cat "$TMP/tries-$LNG.txt" 2>/dev/null
 python3 - "$TMP/dom-$LNG.html" <<'EOF' || FAIL=1
 import html, re, sys
 dom = open(sys.argv[1], encoding="utf-8", errors="replace").read()
