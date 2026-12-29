@@ -179,6 +179,28 @@ class DocumentsTest(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+class ColorsTest(unittest.TestCase):
+    """style.css: зелено и червено има само в променливите – иначе „обърнатите цветове“ ще пропуснат нещо."""
+
+    def test_state_colours_only_through_their_meaning(self):
+        import colorsys
+        with open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8") as f:
+            css = re.sub(r"/\*.*?\*/", "", f.read(), flags=re.S)
+        roots = [r for r in re.findall(r":root[^{]*\{([^}]*)\}", css) if "--go:" in r]
+        self.assertEqual(len(roots), 2, "основните и обърнатите")
+        names = [set(re.findall(r"(--(?:go|stop|bad)[a-z-]*):", r)) for r in roots]
+        self.assertEqual(names[0], names[1], "всеки цвят, който се обръща, го има и на двете места")
+        self.assertFalse(re.findall(r"--(?:ok|del)", roots[1]), "„наред“ и триенето не се обръщат")
+        rest = re.sub(r":root[^{]*\{[^}]*\}", "", css)
+        found = []
+        for m in re.finditer(r"#([0-9a-fA-F]{6})\b|rgba?\((\d+), ?(\d+), ?(\d+)", rest):
+            r, g, b = [int(m[1][i:i + 2], 16) for i in (0, 2, 4)] if m[1] else [int(m[i]) for i in (2, 3, 4)]
+            h, _, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+            if sat > .25 and (h * 360 < 15 or h * 360 > 345 or 95 < h * 360 < 165):
+                found.append(rest[rest.rfind("\n", 0, m.start()) + 1:m.end()])
+        self.assertEqual(found, [], "зелено или червено направо в правилото")
+
+
 class ShotHoldTest(unittest.TestCase):
     """tools/shot_hold.py: всяка снимка чака своето „готово“, не чуждото (по три се правят наведнъж)."""
 

@@ -4,6 +4,14 @@
    • Ярки цветове – САМО за състояние:
        зелено  = върви / GO        жълто = СЛЕДВА (standby) / предупреждение
        червено = СТОП / грешка     синьо = избран елемент за редакция
+     Операторът може да ги обърне (Настройки → Програма → Цветове, data-colors="air" – като на видеомиксер: червено = в ефир).
+     Затова всеки смисъл има СВОЯ променлива и никъде няма зелено или червено, написано направо:
+       --go*   върви сега и GO                    обръща се: зелено ↔ червено
+       --stop* бутонът СТОП                       обръща се: червено ↔ зелено
+       --ok*   наред / отворен проект             винаги зелено
+       --bad*  проблем: няма звук, няма връзка    червено; при обърнати – оранжево (да не прилича на „върви“)
+       --del*  триене                             винаги червено
+     Измервателят на звука (main.js) е зелено–жълто–червено и в двата вида.
    • Приглушени (глухи) цветове – вид на елемента, винаги заедно със знака:
        ♪ музика – стоманено синьо   ❝ глас – пепелява лавандула   ● дете – пясък
        ♫ песен – пепеляво розово    ▭ екран – приглушено тюркоазено   ↘ спри – сиво
@@ -12,16 +20,24 @@
   --bg: #111317; --panel: #171a1f; --panel2: #1e2228; --panel3: #262b32; --panel4: #2f353d;
   --line: #2a2f37; --line2: #3a4049;
   --text: rgba(255,255,255,.90); --text2: rgba(255,255,255,.62); --text3: rgba(255,255,255,.50);   /* .40 беше трудно четимо в тъмна зала (одит 20.12) */
-  --go: #3fa45b; --go-hi: #7ee29a; --go-bg: #1d4f2d; --go-tint: rgba(63,164,91,.12);
+  --go: #3fa45b; --go-hi: #7ee29a; --go-bg: #1d4f2d; --go-tint: rgba(63,164,91,.12); --go-hover: #236035; --go-flash: #3a9a57;
   --sb: #d6a536; --sb-tint: rgba(214,165,54,.09);
   --sb-next: #74694a; --sb-next-tint: rgba(116,105,74,.04);   /* СЛЕДВА – приглушено жълто, почти сиво (20.12: три пъти по молба – да не бърка със СЕГА) */
   --pause: #9dbcff; --pause-bg: rgba(122,160,255,.16);
-  --stop: #e5534b; --stop-hi: #ff9a92; --stop-bg: #4a1f1d;
+  --stop: #e5534b; --stop-hi: #ff9a92; --stop-bg: #4a1f1d; --stop-line: #7a2f2b; --stop-hover: #5a2522;
+  --ok: #3fa45b; --ok-hi: #7ee29a;
+  --bad: #e5534b; --bad-hi: #ff9a92; --bad-bg: #4a1f1d; --bad-fill: #e5534b;      /* fill – под бял текст */
+  --del-hi: #ff9a92; --del-line: #5a2b2a; --del-bg: #4a1f1d;
   --sel: #5b8def; --sel-tint: rgba(91,141,239,.13);
   --label-w: 136px; --lane-h: 40px; --listW: 380px; --inspW: 380px;
   --mono: "SF Mono", ui-monospace, Menlo, monospace;
   /* вид на елемента – приглушени */
   --c-music: #7b96b8; --c-voice: #9d8cc0; --c-line: #bba476; --c-song: #bb8aa0; --c-pp: #74a89b; --c-fade: #8b93a0;
+}
+:root[data-colors="air"] {
+  --go: #e5534b; --go-hi: #ff9a92; --go-bg: #6e2420; --go-tint: rgba(229,83,75,.12); --go-hover: #822c27; --go-flash: #c9463e;
+  --stop: #3fa45b; --stop-hi: #7ee29a; --stop-bg: #1a3f26; --stop-line: #2f6b40; --stop-hover: #21502f;
+  --bad: #ff8a2a; --bad-hi: #ffb27a; --bad-bg: #4d2a0e; --bad-fill: #bf5600;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -54,8 +70,8 @@ button.xs { padding: 2px 7px; font-size: 11.5px; border-radius: 5px; }
 button.ghost { background: transparent; border-color: transparent; color: var(--text2); }
 button.ghost:hover:not(:disabled) { background: var(--panel3); color: var(--text); }
 button.primary { background: var(--panel4); border-color: #6b7482; font-weight: 600; }
-button.danger { color: var(--stop-hi); border-color: #5a2b2a; }
-button.danger:hover:not(:disabled) { background: var(--stop-bg); }
+button.danger { color: var(--del-hi); border-color: var(--del-line); }
+button.danger:hover:not(:disabled) { background: var(--del-bg); }
 input, select, textarea {
   font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line2);
   border-radius: 6px; padding: 5px 8px; width: 100%;
@@ -102,10 +118,10 @@ body.edit-mode.test-mode #top { box-shadow: inset 0 3px 0 #d9a73a, inset 0 -2px 
 }
 .chip span { overflow: hidden; text-overflow: ellipsis; }
 .chip .led { width: 8px; height: 8px; border-radius: 50%; background: #59606b; flex: none; }
-.chip.ok .led { background: var(--go); }
+.chip.ok .led { background: var(--ok); }
 .chip.warn .led { background: var(--sb); }
-.chip.bad { border-color: var(--stop); color: var(--stop-hi); }
-.chip.bad .led { background: var(--stop); animation: blink 1s steps(2) infinite; }
+.chip.bad { border-color: var(--bad); color: var(--bad-hi); }
+.chip.bad .led { background: var(--bad); animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 .mixer { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; padding: 5px 0 4px; border-bottom: 1px solid var(--line); }
 .mixer #meter { grid-column: 1 / -1; }
@@ -130,7 +146,7 @@ button.lsw.words { padding: 4px 9px 4px 6px; border: 1px solid var(--line2); }
 .undo-group button { font-size: 12px; padding: 4px 8px; }
 .undo-group button:disabled { opacity: .35; }
 .save { font-size: 11px; color: var(--text3); white-space: nowrap; text-align: right; flex: none; }
-.save.bad { color: var(--stop-hi); }
+.save.bad { color: var(--bad-hi); }
 
 /* ---------- общи панели ---------- */
 #main, #bottom { display: contents; }
@@ -250,12 +266,12 @@ button.go, button.stop {
 }
 button small { font-size: 10.5px; font-weight: 500; letter-spacing: .04em; opacity: .7; }
 button.go { background: var(--go-bg); border: 1px solid var(--go); color: #fff; font-size: 36px; }
-button.go:hover:not(:disabled) { background: #236035; }
+button.go:hover:not(:disabled) { background: var(--go-hover); }
 button.go.flash { animation: goflash .5s ease-out; }
-@keyframes goflash { from { background: #3a9a57; } to { background: var(--go-bg); } }
-button.go.locked { box-shadow: 0 0 0 3px var(--stop); }
-button.stop { background: var(--stop-bg); border: 1px solid #7a2f2b; color: var(--stop-hi); font-size: 21px; }
-button.stop:hover:not(:disabled) { background: #5a2522; }
+@keyframes goflash { from { background: var(--go-flash); } to { background: var(--go-bg); } }
+button.go.locked { box-shadow: 0 0 0 3px var(--bad); }
+button.stop { background: var(--stop-bg); border: 1px solid var(--stop-line); color: var(--stop-hi); font-size: 21px; }
+button.stop:hover:not(:disabled) { background: var(--stop-hover); }
 button.pause {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 92px;
   border-radius: 10px; font-weight: 800; font-size: 15px; letter-spacing: .05em;
@@ -364,7 +380,7 @@ body.splitting, body.splitting * { cursor: row-resize !important; user-select: n
 .ruler { height: 22px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 8; background: var(--panel); }
 .ruler .lane-label { font-size: 10.5px; color: var(--text3); z-index: 9; }
 .ruler .track { cursor: pointer; }
-.ruler .track:hover { background: var(--go-tint, rgba(80, 200, 120, .06)); }
+.ruler .track:hover { background: var(--go-tint); }
 #phHandle { position: absolute; top: 0; bottom: 0; width: 13px; margin-left: -6px; display: none; z-index: 2; cursor: ew-resize; }
 #phHandle::before { content: ''; position: absolute; left: 1px; top: 2px; border: 5.5px solid transparent; border-top: 9px solid var(--go); }
 #phHandle::after { content: ''; position: absolute; left: 5.5px; top: 10px; bottom: 0; width: 2px; background: var(--go); }
@@ -372,7 +388,7 @@ body.splitting, body.splitting * { cursor: row-resize !important; user-select: n
 #timeline.near-line .track, #timeline.near-line .track * { cursor: ew-resize; }
 #timeline.near-line #playhead { box-shadow: 0 0 0 1px var(--go); }
 body.scrubbing #phHandle::after, body.scrubbing #phHandle::before { opacity: .9; }
-#playhead.scrub { background: var(--go-hi, var(--go)); box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+#playhead.scrub { background: var(--go-hi); box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
 body.scrubbing, body.scrubbing * { cursor: ew-resize !important; user-select: none; }
 .track { position: relative; flex: none; }
 .lane { height: var(--lane-h); border-bottom: 1px solid var(--line); }
@@ -420,8 +436,8 @@ body.show-mode .blk .bs { display: none; }
 .blk.sel { border-color: var(--sel); box-shadow: 0 0 0 1px var(--sel); z-index: 3; }
 .blk.fired { opacity: .5; }
 .blk.on { border-color: var(--go); background: color-mix(in srgb, var(--go) 20%, #21252b); opacity: 1; }
-.blk.missing { border: 1px dashed var(--stop); border-left: 3px dashed var(--stop); }
-.blk.missing .bs { color: var(--stop-hi); }
+.blk.missing { border: 1px dashed var(--bad); border-left: 3px dashed var(--bad); }
+.blk.missing .bs { color: var(--bad-hi); }
 .blk.demo { background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255,255,255,.04) 7px 14px); }
 .blk .rz { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
 .blk .rz:hover { background: rgba(255,255,255,.12); }
@@ -481,7 +497,7 @@ a.link:hover { color: #c3d5fb; }
 }
 .menu button { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 6px 10px; border-radius: 5px; font-size: 12.5px; }
 .menu button:hover:not(:disabled) { background: var(--panel4); }
-.menu button.danger { color: var(--stop-hi); }
+.menu button.danger { color: var(--del-hi); }
 .menu hr { border: 0; border-top: 1px solid var(--line2); margin: 4px 2px; }
 
 /* ---------- прозорци ---------- */
@@ -526,16 +542,16 @@ a.link:hover { color: #c3d5fb; }
 #btnStartTour { margin-top: 2px; }
 
 #toasts { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 440px; }
-.toast { background: var(--stop-bg); border: 1px solid var(--stop); color: #fff; padding: 9px 13px; border-radius: 8px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.toast { background: var(--bad-bg); border: 1px solid var(--bad); color: #fff; padding: 9px 13px; border-radius: 8px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
 .toast.ok { background: var(--panel3); border-color: var(--line2); }
 
 /* ---------- проекти ---------- */
 .proj-list { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; max-height: 52vh; overflow-y: auto; }
 .proj { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
-.proj.cur { border-color: var(--line2); border-left: 3px solid var(--go); }
+.proj.cur { border-color: var(--line2); border-left: 3px solid var(--ok); }
 .proj-main { flex: 1; min-width: 0; }
 .proj-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.proj-name .tag { font-size: 10px; letter-spacing: .08em; color: var(--go); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; }
+.proj-name .tag { font-size: 10px; letter-spacing: .08em; color: var(--ok); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; }
 .proj-info { font-size: 12px; color: var(--text2); margin-top: 2px; }
 .proj-btns { display: flex; gap: 5px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
 .projects code { font: 11.5px var(--mono); color: var(--text); }
@@ -604,12 +620,12 @@ body.tl-fold #split, body.tl-fold #tlScroll, body.tl-fold #tlHint, body.tl-fold 
 #btnTlFold.on { color: var(--text); }
 #transport { position: relative; }
 #focusWarn { display: none; position: absolute; inset: 6px 6px auto auto; z-index: 5; max-width: 60%;
-  background: var(--stop, #c0392b); color: #fff; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  background: var(--bad-fill); color: #fff; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
   box-shadow: 0 4px 16px rgba(0,0,0,.4); }
 body.show-mode.nofocus #focusWarn { display: block; }
 body.pfocus #focusWarn { background: var(--panel3); color: var(--text2); font-weight: 600; box-shadow: none; border: 1px solid var(--line2); }   /* клавишите са в суфльора – работят */
 /* тревога в СЕГА: след първото GO изчезна звукът или стената (преди началото го казва проверката) */
-#alarm { background: var(--stop, #c0392b); color: #fff; font-weight: 700; font-size: 14px; padding: 7px 12px; border-radius: 6px; margin: 0 0 10px; }
+#alarm { background: var(--bad-fill); color: #fff; font-weight: 700; font-size: 14px; padding: 7px 12px; border-radius: 6px; margin: 0 0 10px; }
 #alarm.hidden { display: none; }
 .start-box .resume { display: block; width: 100%; margin: 8px 0 0; padding: 10px; background: var(--panel3); border: 1px solid var(--sb); color: var(--text); border-radius: 8px; font-weight: 600; }
 
@@ -639,15 +655,15 @@ button.go.ready:not(:disabled) { box-shadow: 0 0 0 3px var(--go-hi); }
 #preflight { display: flex; flex-direction: column; gap: 4px; }
 .pf-row { display: grid; grid-template-columns: 12px 92px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--panel); font-size: 13.5px; }
 .pf-row .led { width: 9px; height: 9px; border-radius: 50%; background: var(--text3); }
-.pf-row.ok .led { background: var(--go); }
+.pf-row.ok .led { background: var(--ok); }
 .pf-row.warn .led { background: var(--sb); }
-.pf-row.bad .led { background: var(--stop); }
-.pf-row.bad { background: var(--stop-bg); }
+.pf-row.bad .led { background: var(--bad); }
+.pf-row.bad { background: var(--bad-bg); }
 .pf-row b { font-weight: 600; color: var(--text2); }
 .pf-row .pf-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-row.info .pf-txt { color: var(--text2); }
 .pf-sum { margin-top: 6px; font-weight: 700; font-size: 14px; }
-.pf-sum.ok { color: var(--go-hi); }
+.pf-sum.ok { color: var(--ok-hi); }
 .pf-sum.warn { color: var(--sb); }
 
 /* ---------- Свойства: един модел (етикет вляво, поле вдясно; „Още“; закрепени заглавие и бутони) ---------- */

@@ -1032,6 +1032,44 @@
     ok(css.getPropertyValue('--go').trim() !== css.getPropertyValue('--c-pp').trim());
   });
 
+  /* ---- картата на зеленото и червеното: какво значи всяко и кое се обръща ---- */
+  const hueOf = c => { const m = c.match(/[\d.]+/g).map(Number), [r, g, b] = m, x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n; if (d < 12) return 'сиво';
+    const h = (x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; return h < 12 || h > 345 ? 'червено' : h < 34 ? 'оранжево' : h < 60 ? 'жълто' : h > 95 && h < 165 ? 'зелено' : 'друго ' + Math.round(h); };
+  const withColors = (v, f) => { const was = prefs.colors; prefs.colors = v; applyColors(); try { return f(); } finally { prefs.colors = was; applyColors(); } };
+  test('Цветове: GO и „върви“ се обръщат със СТОП; „наред“ и триенето – не; проблемът никога не е с цвета на „върви“', () => {
+    pick(0); GO();
+    const made = [], mk = (cls, inner = '', tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.innerHTML = inner; document.body.append(d); made.push(d); return d; };
+    const alarm = $('#alarm'), S = (e, p = 'color', ps) => { ok(e, 'няма такъв елемент'); return hueOf(getComputedStyle(e, ps)[p]); };
+    const look = () => ({
+      go: [S($('#btnGo'), 'backgroundColor'), S($('#btnGo'), 'borderTopColor'), S($('#nowBox'), 'borderTopColor'), S($('#nowState'), 'backgroundColor'), S($('.cue.running'), 'backgroundColor', '::before'), S($('.cue.running .tag.run'), 'backgroundColor'), S($('#playhead'), 'backgroundColor'), S($('#phHandle'), 'backgroundColor', '::after'), S($('#strip .ph'), 'backgroundColor'), S(mk('blk on'), 'borderTopColor'), S(mk('scr', '<b class="pic"><i class="bar"></i></b>').querySelector('.bar'), 'backgroundColor')],
+      stop: [S($('#btnStop'), 'backgroundColor'), S($('#btnStop'), 'borderTopColor'), S($('#btnStop'))],
+      ok: [S(mk('chip ok', '<i class="led"></i>').firstChild, 'backgroundColor'), S(mk('pf-row ok', '<i class="led"></i>').firstChild, 'backgroundColor'), S(mk('pf-sum ok')), S(mk('proj cur'), 'borderLeftColor')],
+      bad: [S(mk('chip bad'), 'borderTopColor'), S(mk('pf-row bad', '<i class="led"></i>').firstChild, 'backgroundColor'), S(mk('toast'), 'borderTopColor'), S(mk('save bad')), S(mk('blk missing'), 'borderTopColor'), S(alarm, 'backgroundColor'), S($('#focusWarn'), 'backgroundColor')],
+      del: [S(mk('danger', '', 'button'))], next: [S(mk('next-box'), 'borderTopColor')],
+    });
+    const one = (l, want, what) => l.forEach((x, i) => eq(x, want, what + ' № ' + (i + 1)));
+    try {
+      for (const [v, go, stop, bad] of [['', 'зелено', 'червено', 'червено'], ['air', 'червено', 'зелено', 'оранжево']]) withColors(v, () => {
+        const L = look(), m = v ? 'обърнати: ' : 'основни: ';
+        one(L.go, go, m + 'върви/GO'); one(L.stop, stop, m + 'СТОП'); one(L.ok, 'зелено', m + 'наред'); one(L.bad, bad, m + 'проблем'); one(L.del, 'червено', m + 'триене'); one(L.next, 'жълто', m + 'следва');
+        ok(L.bad[0] !== L.go[0], m + 'проблемът не прилича на „върви“');
+      });
+    } finally { made.forEach(d => d.remove()); }
+  });
+  test('Цветове: Настройки → Програма – сменят се веднага и се пазят за компютъра; помощта казва кое какво е', async () => {
+    const k0 = prefsOk, p0 = SAVE.put, t0 = SAVE.test, was = prefs.colors, sent = [];
+    reset(); prefsOk = true; prefs.colors = ''; applyColors(); SAVE.test = true; SAVE.put = async (u, o) => { sent.push([u, JSON.parse(o.body).colors]); return { ok: true, json: async () => ({ ok: true }) }; };
+    try {
+      await openSettings('program');
+      const s = $('#modalBody [data-k="colors"]'); ok(s, 'има избор'); eq([...s.options].map(o => o.value).join('|'), '|air'); eq(s.value, '', 'основните си остават, докато човек не избере');
+      s.value = 'air'; s.dispatchEvent(new Event('change'));
+      eq(document.documentElement.dataset.colors, 'air', 'веднага'); await savePrefs(true); eq(sent.pop().join(), '/api/prefs,air', 'записано за компютъра');
+      openHelp(); const red = LANG === 'bg' ? 'Червено – върви' : 'Red – runs'; ok($('#modalBody').textContent.includes(red), 'помощта – за обърнатите');
+      prefs.colors = ''; applyColors(); eq(document.documentElement.dataset.colors, ''); openHelp(); ok(!$('#modalBody').textContent.includes(red), 'помощта – за основните');
+      prefs.colors = 'xx'; applyColors(); eq(document.documentElement.dataset.colors, '', 'непознато – основните');
+    } finally { prefsOk = k0; prefs.colors = was; applyColors(); SAVE.put = p0; SAVE.test = t0; closeModal(); reset(); }
+  });
+
   /* ======================= АУДИО ИЗХОД ======================= */
   test('Изход: намира се по име, а иначе пише ясно накъде отива звукът', () => {
     const W = 'Studio 24c', hidden = [{ deviceId: 'x', label: '' }];

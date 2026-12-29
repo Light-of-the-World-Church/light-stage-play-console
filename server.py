@@ -64,8 +64,9 @@ KEEP_BACKUPS = 200            # автоматичните копия; ръчн�
 BACKUP_AUTO = re.compile(r"^show-\d{8}-\d{6}\.json$")
 PREFS_NAME = "Настройки на програмата.json"   # този компютър и залата – за всички проекти
 LANGS = ("en", "bg")           # езиците на пулта (app/js/lang.js, app/lang/<език>.js); английският е основният
-PREFS_DEFAULT = {"sinkName": "", "master": 1, "lang": "en", "pp": {"host": "127.0.0.1", "port": 43567}}
+PREFS_DEFAULT = {"sinkName": "", "master": 1, "lang": "en", "colors": "", "pp": {"host": "127.0.0.1", "port": 43567}}
 MASTER_MAX = 1.5
+COLORS = ("", "air")          # GO зелено и СТОП червено; „air“ – обърнати, като на видеомиксер
 STATUS = {}                   # последно състояние от всеки отворен прозорец (за диагностика)
 LOCK = threading.RLock()
 
@@ -481,6 +482,8 @@ def clean_prefs(src):
         out["sinkName"] = src["sinkName"].strip()
     if src.get("lang") in LANGS:
         out["lang"] = src["lang"]
+    if src.get("colors") in COLORS:
+        out["colors"] = src["colors"]
     m = src.get("master")
     if isinstance(m, (int, float)) and not isinstance(m, bool):
         out["master"] = max(0, min(MASTER_MAX, m))
@@ -558,6 +561,8 @@ def read_prefs():
 def write_prefs(src):
     if isinstance(src, dict) and src.get("lang") not in LANGS:
         src = dict(src, lang=read_prefs()["lang"])       # прозорец отпреди езиците: не сменя езика
+    if isinstance(src, dict) and "colors" not in src:
+        src = dict(src, colors=read_prefs()["colors"])   # прозорец отпреди цветовете: не ги връща
     prefs = clean_prefs(src)
     with LOCK:
         os.makedirs(DATA, exist_ok=True)

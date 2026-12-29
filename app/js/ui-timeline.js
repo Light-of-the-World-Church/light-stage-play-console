@@ -74,8 +74,8 @@ function renderTimeline() {
   syncZoom(cue);
   const W = Math.max(avail, (zoomManual ? tlFull(cue) : len) * pps);   // ръчен мащаб – може да се превърти до края на всичко
   // линийка (залепена горе): на пауза – клик мести линията там и чака интервал; докато върви – двоен клик скача и продължава
-  const ruler = h('div', { class: 'ruler' }, h('div', { class: 'lane-label', title: tx('Paused: click – moves the position; Space plays from there.\nWhile playing: drag the green line or double-click – jump') }, tx('⇥ jump')));
-  const rt = h('div', { class: 'track', style: `width:${W}px`, title: tx('Paused: click – goes there and waits for Space.\nWhile playing: drag the green line or double-click') });
+  const ruler = h('div', { class: 'ruler' }, h('div', { class: 'lane-label', title: tx('Paused: click – moves the position; Space plays from there.\nWhile playing: drag the moving line or double-click – jump') }, tx('⇥ jump')));
+  const rt = h('div', { class: 'track', style: `width:${W}px`, title: tx('Paused: click – goes there and waits for Space.\nWhile playing: drag the moving line or double-click') });
   const step = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120].find(s => s * pps >= 46) || 120;
   for (let k = 0; k * step * pps < W; k++) { const s = k * step; rt.append(h('div', { class: 'tick', style: `left:${s * pps}px` }, step < 1 ? fmtT(s) : fmtClock(s))); }
   const onRuler = e => { if ((e.type === 'dblclick' && e.target.id === 'phHandle') || e.target.closest('#endFlag')) return; const r = rt.getBoundingClientRect(); seekTo(sel.cue, (e.clientX - r.left) / pps); };
@@ -126,7 +126,7 @@ function renderTimeline() {
   if (em.pause > 0.01) tl.append(h('div', { id: 'endPause', style: `left:${LABEL_W + (em.t - em.pause) * pps}px;width:${em.pause * pps}px` }));
   tl.append(h('div', { id: 'endMark', class: em.cls, style: `left:${LABEL_W + em.t * pps}px` }));
   tl.append(h('div', { id: 'playhead' }));
-  $('#tlHint').textContent = lineRuns() ? tx('Grab the green line and move it – it goes on from where you drop it')
+  $('#tlHint').textContent = lineRuns() ? tx('Grab the line and move it – it goes on from where you drop it')
     : !editing() ? tx('Paused: click the ruler – goes there · while playing: drag the line')
     : sel.item ? tx('← → move (Shift – 0.01 s) · Alt while dragging – no snapping · Delete – delete')
     : tx('Double-click in a layer – new block · file from Finder – into the layer · the “end” above can be dragged');

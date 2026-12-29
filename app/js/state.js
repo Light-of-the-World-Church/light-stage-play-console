@@ -52,7 +52,7 @@ function setMode(m) {
 /* ---------- настройките на програмата (този компютър и залата) – за всички проекти ----------
    Пазят се в ~/Documents/Пулт за сценки/Настройки на програмата.json (сървърът: /api/prefs), не в проекта.
    В проекта (show.settings) – само неговите: приглушаване, преливане, сила на слоевете, стена и суфльор на сцената. */
-const PREFS_DEFAULT = () => ({ sinkName: '', master: 1, lang: LANG, pp: { host: '127.0.0.1', port: 43567 } });
+const PREFS_DEFAULT = () => ({ sinkName: '', master: 1, lang: LANG, colors: '', pp: { host: '127.0.0.1', port: 43567 } });
 const PREFS_KEYS = ['sinkName', 'master', 'follow', 'music', 'voice'];   // стари ключове в проекта (вече на програмата или неползвани)
 let prefs = PREFS_DEFAULT();
 let prefsOk = true;           // false – сървърът е стар (без /api/prefs): докато не се пусне пак, те остават в проекта
@@ -64,7 +64,13 @@ async function loadPrefs() {
     prefs = Object.assign(PREFS_DEFAULT(), j); prefs.pp = Object.assign(PREFS_DEFAULT().pp, j.pp || {});
     prefsOk = true;
   } catch { prefsOk = false; }
+  applyColors();
 }
+/* Цветовете за „върви / GO“ и СТОП: '' – зелено и червено (като в театъра); 'air' – обърнати, като на видеомиксер (червено = в ефир).
+   Кой цвят какво значи и кое НЕ се обръща – в началото на style.css. */
+const COLORS = { '': tx('GO green · STOP red'), air: tx('GO red · STOP green') };
+const airColors = () => prefs.colors === 'air';
+function applyColors() { document.documentElement.dataset.colors = airColors() ? 'air' : ''; }
 let prefsTimer = null;
 function savePrefs(now = false) {
   clearTimeout(prefsTimer);

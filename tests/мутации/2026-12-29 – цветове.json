@@ -1,0 +1,62 @@
+[
+ {
+  "file": "app/style.css",
+  "old": ".chip.bad .led { background: var(--bad);",
+  "new": ".chip.bad .led { background: #e5534b;",
+  "why": "червено направо в правилото – няма да се обърне"
+ },
+ {
+  "file": "app/style.css",
+  "old": ".pf-row.ok .led { background: var(--ok); }",
+  "new": ".pf-row.ok .led { background: var(--go); }",
+  "why": "„наред“ става червено при обърнатите"
+ },
+ {
+  "file": "app/style.css",
+  "old": ".toast { background: var(--bad-bg); border: 1px solid var(--bad);",
+  "new": ".toast { background: var(--bad-bg); border: 1px solid var(--stop);",
+  "why": "проблемът става зелен при обърнатите"
+ },
+ {
+  "file": "app/style.css",
+  "old": "  --bad: #ff8a2a;",
+  "new": "  --bad: #e5534b;",
+  "why": "проблемът прилича на „върви“"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "  applyColors();\n}",
+  "new": "}",
+  "why": "изборът не се вижда след отваряне"
+ },
+ {
+  "file": "app/js/state.js",
+  "old": "airColors() ? 'air' : ''; }",
+  "new": "prefs.colors; }",
+  "why": "непозната стойност стига до страницата"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "prefs.colors = e.target.value; applyColors(); savePrefs();",
+  "new": "prefs.colors = e.target.value; savePrefs();",
+  "why": "не се сменя веднага"
+ },
+ {
+  "file": "app/js/ui-dialogs.js",
+  "old": "k(tx('colors'), airColors() ?",
+  "new": "k(tx('colors'), !airColors() ?",
+  "why": "помощта казва обратното"
+ },
+ {
+  "file": "server.py",
+  "old": "    if src.get(\"colors\") in COLORS:",
+  "new": "    if src.get(\"colors\"):",
+  "why": "непознати цветове се записват"
+ },
+ {
+  "file": "server.py",
+  "old": "        src = dict(src, colors=read_prefs()[\"colors\"])",
+  "new": "        src = dict(src)",
+  "why": "стар прозорец връща основните цветове"
+ }
+]

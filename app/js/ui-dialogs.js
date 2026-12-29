@@ -240,7 +240,7 @@ async function openSettings(tab) {
   const program = [
     setNote(tx('For all projects on this computer.')),
     SEC(tx('Sound'),
-      F(tx('Output'), h('div', { class: 'f-row' }, outSel, h('button', { class: 'sm', title: tx('Refresh the list of outputs'), onclick: fillOut }, '↻')), tx('Found by its name. Unplugged – the badge above turns red; plugged in again – the sound returns by itself.')),
+      F(tx('Output'), h('div', { class: 'f-row' }, outSel, h('button', { class: 'sm', title: tx('Refresh the list of outputs'), onclick: fillOut }, '↻')), tx('Found by its name. Unplugged – the badge above blinks; plugged in again – the sound returns by itself.')),
       outNow,
       afterF(h('button', { class: 'sm', disabled: !ctx, onclick: testSound, title: tx('Three short tones – heard in the hall') }, tx('Test tone'))),
       h('div', { class: 'hint-line f-after' }, tx('The “Master” fader (in “Playing now”) is also for all projects.'))),
@@ -253,6 +253,10 @@ async function openSettings(tab) {
       hintLine(tx('It holds “Start” and “Stop” – to start and stop the server by hand.')),
       h('div', { class: 'btns', style: 'margin-top:0' }, h('button', { class: 'sm', onclick: revealApp }, tx('Show the folder')))),
   ];
+  program.push(SEC(tx('Colors'),
+    F(tx('GO and STOP'), h('select', { 'data-k': 'colors', disabled: !prefsOk, onchange: e => { prefs.colors = e.target.value; applyColors(); savePrefs(); } }, Object.entries(COLORS).map(([k, n]) => h('option', { value: k, selected: k === (airColors() ? 'air' : '') }, n))),
+      tx('Red for what is running – as on video switchers (Blackmagic)')),
+    hintLine(tx('Changes at once. With red for GO, problems are orange, so that they are not mixed up.'))));
   program.push(SEC(tx('Language'),
     F(tx('Language'), h('select', { 'data-k': 'lang', disabled: !prefsOk, onchange: e => setLang(e.target.value) }, Object.entries(LANGS).map(([k, n]) => h('option', { value: k, selected: k === LANG }, n))), tx('The language of this console, on this computer')),
     hintLine(tx('Changes at once; the window loads again.'))));
@@ -455,7 +459,7 @@ function openHelp() {
       k('↑ ↓ ← →', tx('Changes NEXT (in Edit ← → move the selected block)')),
       k('B', tx('The backup recording of the current line')),
       k('Home', tx('To the start, when stopped (in Show – twice)')),
-      k(tx('the ruler'), tx('Paused: click – goes there and waits for Space. While playing: drag the green line or double-click')))),
+      k(tx('the ruler'), tx('Paused: click – goes there and waits for Space. While playing: drag the moving line or double-click')))),
     SEC(tx('Prompter and wall'), T(
       k(tx('in the prompter'), tx('Enter, Space, Esc and B work as they do here; ← → and ↑ ↓ change NEXT')),
       k(tx('“Next”'), tx('On the prompter – the next line from NEXT onwards')),
@@ -464,14 +468,15 @@ function openHelp() {
       k(tx('the screens'), tx('The first GO sets the Look and the layout for the play; back at the start, the earlier ones return')),
       k(tx('▴ Timeline'), tx('In Show the timeline is hidden; the button below opens it (remembered)')))),
     SEC(tx('What you see'), T(
-      k(tx('NOW'), tx('Top left – the running cue (green), with its clock and its strip')),
+      k(tx('NOW'), tx('Top left – the running cue, with its clock and its strip')),
       k(tx('NEXT'), tx('A quiet row under NOW – starts on GO (soft yellow); “by hand” – chosen with ↑ ↓')),
       k(tx('the list'), tx('Follows the play by itself – the current cue stays in the upper 2/3, with more below it')),
       k(tx('◇ Action'), tx('Between the lines in NOW: “now” once the line before it starts; stays until the change')),
       k('19 · 5.3', tx('Cue 19 = scene 5, cue 3')),
       k(tx('the icon'), tx('At the end: waits for GO · by itself to the next one · to cue N · from the start')),
       k(tx('the rails'), tx('A layer that continues: dot – starts, line – continues, circle – stops')),
-      k(tx('colors'), tx('Bright – state: green, yellow, red, blue (selected); soft – layer')))),
+      k(tx('colors'), airColors() ? tx('Red – runs, GO; green – STOP, ready; orange – a problem; yellow – next; blue – selected; soft – layer')
+        : tx('Green – runs, GO, ready; red – STOP, a problem; yellow – next; blue – selected; soft – layer')))),
     SEC(tx('Layers and sound'), T(
       k(tx('layer'), tx('A row on the timeline: sound, screen (pictures and videos) or text')),
       k(tx('eye'), tx('Hides the layer from the wall or the prompter; the speaker mutes it (in Show – twice)')),

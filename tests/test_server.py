@@ -506,7 +506,7 @@ class PrefsTest(Base):
     def test_01_moved_from_the_open_project_once(self):
         self.assertFalse(os.path.exists(server.PREFS_FILE))
         r, j = self.jreq("GET", "/api/prefs")
-        self.assertEqual(j, {"sinkName": "Studio 24c", "master": 0.8, "lang": "bg", "pp": {"host": "10.0.0.5", "port": 50001}},
+        self.assertEqual(j, {"sinkName": "Studio 24c", "master": 0.8, "lang": "bg", "colors": "", "pp": {"host": "10.0.0.5", "port": 50001}},
                          "само изходът, Общо и адресът; приглушаването и презентацията остават в проекта")
         self.assertTrue(os.path.exists(server.PREFS_FILE))
         self.assertEqual(os.path.basename(server.PREFS_FILE), "Настройки на програмата.json")
@@ -537,12 +537,18 @@ class PrefsTest(Base):
         r, j = self.jreq("PUT", "/api/prefs", {"sinkName": " X ", "master": 9, "duck": 0.1,
                                                "pp": {"host": " 10.0.0.9 ", "port": "50002", "pres": "не"}})
         self.assertEqual(r.status, 200, j)
-        want = {"sinkName": "X", "master": 1.5, "lang": "bg", "pp": {"host": "10.0.0.9", "port": 50002}}
+        want = {"sinkName": "X", "master": 1.5, "lang": "bg", "colors": "", "pp": {"host": "10.0.0.9", "port": 50002}}
         self.assertEqual(server.read_json(server.PREFS_FILE), want, "без чужди ключове; Общо – до 1,5")
         r, j = self.jreq("GET", "/api/prefs")
         self.assertEqual(j, want)
+        self.jreq("PUT", "/api/prefs", {"sinkName": "X", "colors": "air"})
+        self.assertEqual(self.jreq("GET", "/api/prefs")[1]["colors"], "air", "обърнатите цветове се пазят")
+        self.jreq("PUT", "/api/prefs", {"sinkName": "X"})
+        self.assertEqual(self.jreq("GET", "/api/prefs")[1]["colors"], "air", "стар прозорец, който не ги знае, не ги връща")
+        self.jreq("PUT", "/api/prefs", {"sinkName": "X", "colors": "lilac"})
+        self.assertEqual(self.jreq("GET", "/api/prefs")[1]["colors"], "", "непознато – основните")
         r, j = self.jreq("PUT", "/api/prefs", {"master": "силно", "pp": {"host": "", "port": 0}})
-        self.assertEqual(j["prefs"], {"sinkName": "", "master": 1, "lang": "bg", "pp": {"host": "127.0.0.1", "port": 43567}}, "грешно → по подразбиране")
+        self.assertEqual(j["prefs"], {"sinkName": "", "master": 1, "lang": "bg", "colors": "", "pp": {"host": "127.0.0.1", "port": 43567}}, "грешно → по подразбиране")
 
     def test_03_show_request_moves_them_first(self):
         os.remove(server.PREFS_FILE)
