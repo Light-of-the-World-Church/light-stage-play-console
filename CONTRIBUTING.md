@@ -2,6 +2,20 @@
 
 The program runs live plays. A change is good when the next show is as safe as the last one.
 
+## How a change gets in
+
+`main` in this repository is the program. Only the church that makes it can write there; everybody else proposes, and we read, try and decide.
+
+1. **Say what you want to do** in [Issues](https://github.com/Light-of-the-World-Church/stage-play-console/issues), if it is more than a small repair. Somebody may be doing it already, or it may not fit a live show.
+2. **Fork**: the button at the top of the page makes your own copy. Do there whatever you like.
+3. **Make the change** in a new branch of your copy, following [Every change](#every-change).
+4. **Open a pull request** from your copy to `main` here. GitHub runs the tests.
+5. **We read it**, may ask for something, try it, and merge it into `main`, or say why not.
+
+If we say no, your copy is still yours: the [licence](LICENSE) lets you keep it and pass it on. What you send here is under the same licence.
+
+Bulgarian is as welcome as English.
+
 ## Before you start
 
 - Read [How it works](docs/how-it-works.md): it is the promise to the operator.
@@ -45,7 +59,7 @@ Change the code only in the repository. The console that a church uses is anothe
 python3 -I tools/install.py "<folder of the console>" --check
 ```
 
-This only says what would change. Without `--check` it first keeps the version that is there (`tools/rollback.py` brings it back) and deletes nothing. Programs that show the running console, such as the *Scenes* mode of our presentation app, have the change as soon as the console is opened again.
+This only says what would change. Without `--check` it first keeps the version that is there (`tools/rollback.py` brings it back) and deletes nothing. Programs that show the running console, such as the *Plays* mode of our presentation app, have the change as soon as the console is opened again.
 
 ## Text on the screen
 
@@ -68,4 +82,4 @@ This only says what would change. Without `--check` it first keeps the version t
 
 ## Pull requests
 
-One subject per pull request. Say what the operator will notice, how you tried it, and what you could not try (a real wall, real sound). Do not add recordings, scripts of plays, pictures of children, names or phone numbers.
+One subject per pull request, against `main`. Say what the operator will notice, how you tried it, and what you could not try (a real wall, real sound). Do not add recordings, scripts of plays, pictures of children, names or phone numbers.

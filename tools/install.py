@@ -36,7 +36,7 @@ def read(p):
 
 def files(root):
     """The program, without what belongs to one computer (backups, logs, the built window)."""
-    out = [n for n in os.listdir(root) if n.endswith((".py", ".md", ".command")) and n not in KEEP and os.path.isfile(os.path.join(root, n))]
+    out = [n for n in os.listdir(root) if (n.endswith((".py", ".md", ".command")) or n == "LICENSE") and n not in KEEP and os.path.isfile(os.path.join(root, n))]
     for top in FOLDERS:
         for d, ds, fs in os.walk(os.path.join(root, top)):
             ds[:] = [x for x in ds if x not in SKIP]

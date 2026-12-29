@@ -51,7 +51,7 @@ It was written for a children's Christmas play in 2026. It works the way theatre
 | [Operator's guide](docs/operators-guide.md) | one page for the person at the console: before, during and after the play, and what to do when something goes wrong |
 | [How it works](docs/how-it-works.md) | everything the program does and the behaviour to expect; read it before changing anything |
 | [Code map](docs/code-map.md) | how the code is arranged, the script format, the server's addresses |
-| [Contributing](CONTRIBUTING.md) | tests, mutations, languages, rules for texts and design |
+| [Contributing](CONTRIBUTING.md) | how a change gets in, tests, mutations, languages, rules for texts and design |
 | [docs/bg](docs/bg) | the same in Bulgarian, in more detail |
 
 ## Is it safe to use live?
@@ -60,6 +60,10 @@ Most of the code is there because something can go wrong in a hall. There are ab
 
 The server listens only on `127.0.0.1`: nobody on the network can reach it. Nothing is sent anywhere except to the ProPresenter address in Settings.
 
-## Licence
+## Who makes it, and what you may do with it
 
-Not chosen yet. Until there is a `LICENSE` file, the code can be read but not reused.
+Developed by **Light of the World Church, Plovdiv, Bulgaria**.
+
+It is free, under the [MIT licence](LICENSE): use it, change it, build on it, pass it on, in a church or anywhere else. The one condition is that the copyright line stays in the copies. There is no guarantee.
+
+**Would you like to take part?** Tell us about a problem or an idea in [Issues](https://github.com/Light-of-the-World-Church/stage-play-console/issues), or send a change as a pull request: [how that works](CONTRIBUTING.md#how-a-change-gets-in). Good changes go into `main` here, so that everybody has them.

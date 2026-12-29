@@ -122,6 +122,11 @@ class InstallTest(unittest.TestCase):
         for f in ("desktop/code/main.js", "app/lang/bg.js", "docs/bg/КАРТА НА КОДА.md", "tests/test_language.py"):
             self.assertEqual(self.r(f), self.r(f, HERE), f)
 
+    def test_the_licence_goes_with_every_copy(self):
+        self.assertIn("LICENSE", self.install.files(HERE), "лицензът иска редът с авторите да върви с програмата")
+        with open(os.path.join(HERE, "LICENSE"), encoding="utf-8") as f:
+            self.assertIn("Light of the World Church, Plovdiv, Bulgaria", f.read())
+
     def test_check_and_a_running_play_change_nothing(self):
         code, out = self.go("--check")
         self.assertEqual(code, 0)
