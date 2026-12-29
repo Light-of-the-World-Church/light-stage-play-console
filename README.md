@@ -12,7 +12,7 @@ It was written for a children's Christmas play in 2026. It works the way theatre
 
 - **Free timing.** Children do not act to a clock. Music loops and the picture stays until the operator presses GO. A cue can also go on by itself.
 - **Layers.** Music, voices, the wall, the lines: each layer decides whether it continues into the next cues, fades out, or crossfades.
-- **Pictures, three ways.** The console shows pictures and videos itself, in its own full-screen window. Or it drives **ProPresenter** over its network API, with slides, Looks and the stage screen as well. Or it drives our version of [Churchfront Screens](https://github.com/Churchfront/churchfront-screens), to which we added the same requests (that version is not public yet; the original one does not have them). If the wall disappears and comes back, the right picture returns by itself.
+- **Pictures, three ways.** The console shows pictures and videos itself, in its own full-screen window. Or it drives **ProPresenter** over its network API, with slides, Looks and the stage screen as well. Or it drives **[Screens](https://github.com/Light-of-the-World-Church/churchfront-screens)**, our version of Churchfront Screens, to which we added the same requests (the original does not have them). If the wall disappears and comes back, the right picture returns by itself.
 - **A prompter.** A window for the children's screen, and/or slides on a ProPresenter stage screen.
 - **Your colours.** GO green and STOP red, or the other way round, as on video switchers.
 - **Show and Edit.** In *Show* nothing can be changed by mistake. *Edit* has a timeline, properties, undo and versions.
@@ -26,7 +26,7 @@ It was written for a children's Christmas play in 2026. It works the way theatre
 - a Mac (it is written and used on macOS 15; other systems are not tested);
 - Google Chrome;
 - Python 3 (the one from Apple's Command Line Tools is enough; nothing else is installed);
-- nothing else. If you already use ProPresenter (here: version 21.4), the console can drive it instead of its own picture window.
+- nothing else. If you already use ProPresenter (here: version 21.4) or our version of Screens, the console can drive it instead of its own picture window.
 
 ## Try it
 
@@ -58,9 +58,9 @@ It was written for a children's Christmas play in 2026. It works the way theatre
 
 ## Is it safe to use live?
 
-Most of the code is there because something can go wrong in a hall. There are about 300 automatic tests of the console, 50 of the server, and a set of deliberate breakages ("mutations") that the tests must catch. Still: rehearse with your own computer, sound card and wall first.
+Most of the code is there because something can go wrong in a hall. There are about 300 automatic tests of the console, 70 of the server and the tools, a trial of the real picture window, and a set of deliberate breakages ("mutations") that the tests must catch. Still: rehearse with your own computer, sound card and wall first.
 
-The server listens only on `127.0.0.1`: nobody on the network can reach it. Nothing is sent anywhere except to the ProPresenter address in Settings.
+The server listens only on `127.0.0.1`: nobody on the network can reach it. Nothing is sent anywhere except to the address of ProPresenter or Screens in Settings, and that only when a play uses it.
 
 ## Who makes it, and what you may do with it
 
