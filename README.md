@@ -1,4 +1,4 @@
-# Stage Play Console
+# Light Stage Play Console
 
 **A show console for plays, made for a church.** One person presses **GO**, and the console starts the music, the voices and the songs, changes the pictures on the hall's screen, and shows the children their lines on a prompter.
 
@@ -6,13 +6,15 @@ It was written for a children's Christmas play in 2026. It works the way theatre
 
 ![The console during a play](docs/pictures/show.png)
 
+*(On the screen and in its folders the program is still called Stage Play Console.)*
+
 *(Български: [docs/bg/ПРОЧЕТИ МЕ.md](docs/bg/ПРОЧЕТИ%20МЕ.md). The program speaks English and Bulgarian: Settings → Program → Language.)*
 
 ## What it does
 
 - **Free timing.** Children do not act to a clock. Music loops and the picture stays until the operator presses GO. A cue can also go on by itself.
 - **Layers.** Music, voices, the wall, the lines: each layer decides whether it continues into the next cues, fades out, or crossfades.
-- **Pictures, three ways.** The console shows pictures and videos itself, in its own full-screen window. Or it drives **ProPresenter** over its network API, with slides, Looks and the stage screen as well. Or it drives **[Screens](https://github.com/Light-of-the-World-Church/churchfront-screens)**, our version of Churchfront Screens, to which we added the same requests (the original does not have them). If the wall disappears and comes back, the right picture returns by itself.
+- **Pictures, three ways.** The console shows pictures and videos itself, in its own full-screen window. Or it drives **ProPresenter** over its network API, with slides, Looks and the stage screen as well. Or it drives **[Light Screens](https://github.com/Light-of-the-World-Church/light-screens)**, our version of Churchfront Screens, to which we added the same requests (the original does not have them). If the wall disappears and comes back, the right picture returns by itself.
 - **A prompter.** A window for the children's screen, and/or slides on a ProPresenter stage screen.
 - **Your colours.** GO green and STOP red, or the other way round, as on video switchers.
 - **Show and Edit.** In *Show* nothing can be changed by mistake. *Edit* has a timeline, properties, undo and versions.
@@ -68,4 +70,4 @@ Developed by **Light of the World Church, Plovdiv, Bulgaria**.
 
 It is free, under the [MIT licence](LICENSE): use it, change it, build on it, pass it on, in a church or anywhere else. The one condition is that the copyright line stays in the copies. There is no guarantee.
 
-**Would you like to take part?** Tell us about a problem or an idea in [Issues](https://github.com/Light-of-the-World-Church/stage-play-console/issues), or send a change as a pull request: [how that works](CONTRIBUTING.md#how-a-change-gets-in). Good changes go into `main` here, so that everybody has them.
+**Would you like to take part?** Tell us about a problem or an idea in [Issues](https://github.com/Light-of-the-World-Church/light-stage-play-console/issues), or send a change as a pull request: [how that works](CONTRIBUTING.md#how-a-change-gets-in). Good changes go into `main` here, so that everybody has them.

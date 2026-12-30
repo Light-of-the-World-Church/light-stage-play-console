@@ -6,7 +6,7 @@ The program runs live plays. A change is good when the next show is as safe as t
 
 `main` in this repository is the program. Only the church that makes it can write there; everybody else proposes, and we read, try and decide.
 
-1. **Say what you want to do** in [Issues](https://github.com/Light-of-the-World-Church/stage-play-console/issues), if it is more than a small repair. Somebody may be doing it already, or it may not fit a live show.
+1. **Say what you want to do** in [Issues](https://github.com/Light-of-the-World-Church/light-stage-play-console/issues), if it is more than a small repair. Somebody may be doing it already, or it may not fit a live show.
 2. **Fork**: the button at the top of the page makes your own copy. Do there whatever you like.
 3. **Make the change** in a new branch of your copy, following [Every change](#every-change).
 4. **Open a pull request** from your copy to `main` here. GitHub runs the tests.

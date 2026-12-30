@@ -8,6 +8,6 @@
 
 
 - [ ] One subject only
-- [ ] A test, and a mutation that the test catches ([how](https://github.com/Light-of-the-World-Church/stage-play-console/blob/main/CONTRIBUTING.md#every-change))
+- [ ] A test, and a mutation that the test catches ([how](https://github.com/Light-of-the-World-Church/light-stage-play-console/blob/main/CONTRIBUTING.md#every-change))
 - [ ] `tools/run_tests.sh` is green
 - [ ] No recordings, scripts of plays, pictures of children, names or phone numbers

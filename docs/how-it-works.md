@@ -100,7 +100,7 @@ There can be any number of layers of each kind, each with its name, colour and s
 ### ProPresenter and Screens
 
 - The address and the port are in *Settings → Program*. In ProPresenter: Settings → Network.
-- **Screens** here means [our version](https://github.com/Light-of-the-World-Church/churchfront-screens) of Churchfront Screens. We added the requests for pictures and videos to it; the original one does not have them. Its *Plays* mode opens the console inside the program, with nothing to set. For a console in its own window: turn on *Settings → Automation and Control → Network control → Presentation API* there, and write its port (50001) in the console's *Settings → Program*. The badge shows the name of the program that answers.
+- **Screens** here means [our version](https://github.com/Light-of-the-World-Church/light-screens) of Churchfront Screens. We added the requests for pictures and videos to it; the original one does not have them. Its *Plays* mode opens the console inside the program, with nothing to set. For a console in its own window: turn on *Settings → Automation and Control → Network control → Presentation API* there, and write its port (50001) in the console's *Settings → Program*. The badge shows the name of the program that answers.
 - Nothing is sent while the **ProPres** badge is OFF. Turn it on before the rehearsal.
 - A new project starts with it off.
 - A picture or a video can **loop** (it stays like a picture) or **play once** (the cue waits for its end). Looping must also be set in ProPresenter (Inspector → Playback Behavior → Loop): its API cannot do it. If a looping video stops at its end, the console warns and starts it again.
